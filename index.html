@@ -272,7 +272,7 @@ const T=(ms,en)=>lang==='en'?en:ms;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SUB=Object.fromEntries(J.subjects.map(s=>[s.code,s]));
 const subName=c=>SUB[c]?(lang==='en'?SUB[c].en:SUB[c].ms):c;
-const TYPE=t=>({exam:'Test / Exam',assign:'Assignment',quiz:'Quiz'})[t]||t;
+const TYPE=t=>({exam:'Test / Exam',assign:'Assignment',quiz:'Quiz',event:T('Acara','Event')})[t]||t;
 const MON=()=>lang==='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']:['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
 const MONL=()=>lang==='en'?['January','February','March','April','May','June','July','August','September','October','November','December']:['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
 const DAY=()=>lang==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'];
@@ -283,7 +283,8 @@ const dkey=d=>{const m=MY(d);return `${m.getUTCFullYear()}-${m.getUTCMonth()}-${
 
 /* ---------- items: official + personal + local done marks ---------- */
 let mine=jget('jbt-mine',[]),marks=jget('jbt-marks',{});
-function items(){return [...J.items,...mine.map(x=>({...x,mine:true}))].map(x=>{const d=x.start?new Date(x.start):null;const st=marks[x.id]||x.status;return{...x,d,e:x.end?new Date(x.end):d,st}})}
+let AUTO=[],SYNCED=null;
+function items(){const seen=new Set(J.items.map(x=>(x.s+x.title).toLowerCase().replace(/[^a-z0-9]/g,'')+(x.start||'').slice(0,10)));const au=AUTO.filter(x=>!seen.has((x.s+x.title).toLowerCase().replace(/[^a-z0-9]/g,'')+(x.start||'').slice(0,10)));return [...J.items,...au,...mine.map(x=>({...x,mine:true}))].map(x=>{const d=x.start?new Date(x.start):null;const st=marks[x.id]||x.status;return{...x,d,e:x.end?new Date(x.end):d,st}})}
 function rel(x,now){if(!x.d)return{t:T('Tiada tarikh','No date'),c:x.st==='pending'?'late':''};const ms=x.d-now,abs=Math.abs(ms),dd=Math.floor(abs/864e5),hh=Math.floor(abs/36e5)%24,mm=Math.floor(abs/6e4)%60;
  if(x.type==='exam'&&now>=x.d&&now<x.e)return{t:T('Sedang berlangsung','In progress'),c:'soon'};
  const span=dd?T(`${dd} hari`,`${dd} day${dd>1?'s':''}`)+(dd<3&&hh?T(` ${hh} jam`,` ${hh}h`):''):(hh?T(`${hh} jam ${mm} min`,`${hh}h ${mm}m`):T(`${mm} minit`,`${mm} min`));
@@ -319,9 +320,9 @@ function render(){const now=new Date(),all=items();
  if(sf)L=L.filter(x=>x.s===sf);
  document.getElementById('list').innerHTML=L.length?L.map(x=>{const r=rel(x,now),m=x.d?MY(x.d):null;
   return `<div class="it ${x.type==='exam'?'exam':''} ${x.st==='done'?'done':''}"><div class="d">${m?`<b>${m.getUTCDate()}</b><span>${MON()[m.getUTCMonth()]}</span>`:'<b>–</b><span>?</span>'}</div>
-  <div><h4>${esc(x.title)}</h4><div class="meta">${esc(x.s)} · ${TYPE(x.type)}${x.d?' · '+fmt(x.d):''}${x.venue?' · '+esc(x.venue):''}${x.mine?' · '+T('ditambah sendiri','added by you'):''}</div></div>
+  <div><h4>${esc(x.title)}</h4><div class="meta">${esc(x.s)} · ${TYPE(x.type)}${x.d?' · '+fmt(x.d):''}${x.venue?' · '+esc(x.venue):''}${x.mine?' · '+T('ditambah sendiri','added by you'):''}${x.auto?' · '+T('auto dari eLearning','auto from eLearning'):''}</div></div>
   <div class="rt"><div class="rel ${r.c}">${x.st==='done'&&x.type!=='exam'?T('✓ Dihantar','✓ Submitted'):r.t}</div><div class="acts">${x.type!=='exam'?`<button class="chk ${x.st==='done'?'on':''}" data-done="${x.id}">${x.st==='done'?T('Tanda belum','Mark not done'):T('Tanda siap','Mark done')}</button>`:''}${x.mine?`<button class="chk" data-del="${x.id}">${T('Padam','Delete')}</button>`:''}</div></div></div>`}).join(''):`<div class="empty">${tab==='up'?T('Tiada tugasan akan datang. Semak eLearning untuk tugasan baru.','No upcoming tasks. Check eLearning for new ones.'):T('Tiada item.','Nothing here.')}</div>`;
- document.getElementById('updated').textContent=T(`Disalin dari eLearning pada ${J.updated}. Tanda siap disimpan dalam browser anda.`,`Copied from eLearning on ${J.updated}. Done marks are saved in your browser.`);
+ document.getElementById('updated').textContent=SYNCED?T(`Auto-sync dengan kalendar eLearning: ${fmt(new Date(SYNCED))}. Tanda siap disimpan dalam browser anda.`,`Auto-synced with the eLearning calendar: ${fmt(new Date(SYNCED))}. Done marks are saved in your browser.`):T(`Disalin dari eLearning pada ${J.updated}. Tanda siap disimpan dalam browser anda.`,`Copied from eLearning on ${J.updated}. Done marks are saved in your browser.`);
  document.getElementById('upd2').textContent=J.updated;
  notif(now,all);drawCal(all);}
 
@@ -436,6 +437,7 @@ function answer(v){const lo=v.toLowerCase(),now=new Date(),all=items();
  return res.map((r,i)=>`<div class="${i?'hit':''}"><p><span class="tg">${esc(r.k.s)}</span><b>${esc(r.k.t)}</b></p><p>${esc(snip(r.k.x))}</p><a class="go" href="${r.k.u}">${T('Buka nota ↗','Open notes ↗')}</a></div>`).join('')}
 
 setFs(store.get('jbt-fs')||'1');setLang(lang);
+fetch('data/elearning.json',{cache:'no-store'}).then(r=>r.json()).then(d=>{AUTO=d.items||[];SYNCED=d.synced;render()}).catch(()=>{});
 setInterval(render,1000*30);
 /* countdown seconds on the hero card */
 setInterval(()=>{const c=document.querySelector('#next .cd');if(!c)return;const nx=items().filter(x=>x.type==='exam'&&x.d&&x.e>=new Date()).sort((a,b)=>a.d-b.d)[0];if(!nx||new Date()>=nx.d)return;const ms=nx.d-new Date(),p=n=>String(n).padStart(2,'0');const b=c.querySelectorAll('b');if(b.length===4){b[0].textContent=p(Math.floor(ms/864e5));b[1].textContent=p(Math.floor(ms/36e5)%24);b[2].textContent=p(Math.floor(ms/6e4)%60);b[3].textContent=p(Math.floor(ms/1e3)%60)}},1000);
