@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ms" data-lang="ms">
+<html lang="en" data-lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -221,6 +221,24 @@ details.add summary::-webkit-details-marker{display:none}
 footer{padding:48px 20px 110px;font-size:14px;color:var(--mut);text-align:center}
 
 /* bot */
+/* modals: onboarding + settings */
+.modal{position:fixed;inset:0;z-index:65;background:#00000066;display:flex;align-items:center;justify-content:center;padding:16px}
+.mbox{background:#fff;border-radius:28px;width:min(560px,100%);max-height:calc(100dvh - 32px);display:flex;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px #0000004d}
+.mtop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px 6px}
+.mtop .tb{font-size:24px}
+.mbody{padding:8px 26px 20px;overflow:auto;display:flex;flex-direction:column;gap:16px}
+.mbody h2{font-size:clamp(26px,4vw,34px);font-weight:700;letter-spacing:-.6px;line-height:1.1}
+.mbody .lead2{margin:0;color:var(--mut)}
+.mfoot{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 22px calc(18px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.dots{display:flex;gap:6px}.dots i{width:28px;height:4px;border-radius:4px;background:var(--line)}.dots i.on{background:var(--ac)}
+.sg{display:flex;flex-direction:column;gap:10px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+.sg:last-child{border:0}
+.sg h3{font-size:17px;font-weight:600}
+.sg .picker>label{display:none}
+.mbody .sp-res{position:static;max-height:240px;box-shadow:none;border:1px solid var(--line)}
+.hero-act{display:flex;flex-direction:column;gap:12px;align-items:center;margin-top:28px}
+.ok-list{margin:0;padding-left:20px;color:var(--mut)}
+@media(max-width:600px){.modal{padding:0;align-items:flex-end}.mbox{border-radius:28px 28px 0 0;max-height:94dvh}}
 /* install sheet + app mode */
 .isheet{position:fixed;inset:0;z-index:60;background:#0006;display:flex;align-items:flex-end;justify-content:center}
 .ibox{background:#fff;width:min(480px,100%);border-radius:28px 28px 0 0;padding:20px 22px calc(24px + env(safe-area-inset-bottom))}
@@ -298,10 +316,9 @@ html.app footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 </nav>
 <div class="tools">
 <button class="tb" id="nb" aria-expanded="false" aria-controls="np" aria-label="Notifikasi / Notifications">🔔<span class="dot" id="ncount" hidden></span></button>
-<button class="tb" id="lang-q">EN</button>
-<button class="tb" id="set-b" aria-expanded="false" aria-controls="set-p" aria-label="Saiz teks / Text size">Aa</button>
+<button class="tb" id="set-b" aria-haspopup="dialog" aria-label="Settings / Tetapan"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
 <button class="tb" id="inst" hidden aria-label="Pasang app / Install app">⤓ <span class="ms">App</span><span class="en">App</span></button>
-<a class="pill sm" href="#utama" id="hdr-cta"><span class="ms">Langgan</span><span class="en">Subscribe</span></a>
+<button class="pill sm" id="hdr-cta"><span class="ms">Mula</span><span class="en">Get started</span></button>
 </div>
 <div class="panel" id="np" role="dialog" aria-label="Notifications">
 <h4><span class="ms">Notifikasi</span><span class="en">Notifications</span></h4>
@@ -309,11 +326,6 @@ html.app footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 <button class="pill sm" id="push"><span class="ms">Hidupkan notifikasi browser</span><span class="en">Turn on browser notifications</span></button>
 <p class="mut sm" style="margin:10px 0 0" id="push-note"></p>
 </div>
-<div class="panel" id="set-p" role="dialog" aria-label="Settings">
-<h4><span class="ms">Bahasa</span><span class="en">Language</span></h4>
-<div class="seg" id="lang-s"><button data-l="ms">Bahasa Melayu</button><button data-l="en">English</button></div>
-<h4><span class="ms">Saiz teks</span><span class="en">Text size</span></h4>
-<div class="seg" id="fs-s"><button data-f="0.9">A−</button><button data-f="1">A</button><button data-f="1.15">A+</button><button data-f="1.3">A++</button></div>
 </div>
 </div>
 </header>
@@ -324,20 +336,9 @@ html.app footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 <div class="wm"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="LG2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F7BFF"/><stop offset="1" stop-color="#0F4FC4"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#LG2)"/><path d="M18.5 13.2v8.3a4.6 4.6 0 0 1-4.6 4.6h-1.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.5" cy="8.1" r="2.15" fill="#fff"/></svg><span class="wmk">jombelajar<i>tch</i></span></div>
 <h1><span class="ms">Belajar lebih teratur.<br>Exam lebih tenang.</span><span class="en">Study organised.<br>Sit exams calm.</span></h1>
 <div id="hero-body">
-<p class="lead"><span class="ms">Semua subjek, tarikh tugasan dan kiraan detik exam di satu tempat. Langgan untuk dapat peringatan terus ke email.</span><span class="en">Every subject, task deadline and exam countdown in one place. Subscribe to get reminders in your email.</span></p>
-<form class="sf" id="subf" novalidate>
-<div class="fld"><label for="sf-id"><span class="ms">Username eLearning atau email</span><span class="en">eLearning username or email</span></label><input id="sf-id" autocomplete="username" placeholder="contoh: azri2025 / nama@graduate.utm.my" required></div>
-<div class="fld" id="sf-em-w" hidden><label for="sf-em"><span class="ms">Email untuk peringatan</span><span class="en">Email for reminders</span></label><input id="sf-em" type="email" autocomplete="email"></div>
-<div class="fld"><label for="sf-nm"><span class="ms">Nama panggilan (pilihan)</span><span class="en">Nickname (optional)</span></label><input id="sf-nm" autocomplete="nickname" maxlength="40"></div>
-<div class="picker"><label class="mut sm" for="sp-q"><span class="ms">Subjek saya</span><span class="en">My subjects</span> <span id="sp-n"></span></label>
-<input id="sp-q" type="search" autocomplete="off" placeholder="Cari kod atau nama: SECJ1013, database…" aria-controls="sp-res" aria-autocomplete="list">
-<div class="sp-res" id="sp-res" role="listbox" hidden></div>
-<div class="subpick" id="sf-subs"></div></div>
-<label class="cons"><input type="checkbox" id="sf-ok"><span><span class="ms">Saya setuju terima email peringatan tugasan dan exam. Boleh berhenti langgan bila-bila masa.</span><span class="en">I agree to receive task and exam reminder emails. Unsubscribe any time.</span></span></label>
-<button class="pill" type="submit"><span class="ms">Mula sekarang →</span><span class="en">Start now →</span></button>
-<p class="note mut"><span class="ms">Ya, percuma. Kami <b>tidak</b> minta kata laluan eLearning.</span><span class="en">Yes, it's free. We <b>never</b> ask for your eLearning password.</span></p>
-<p class="msgok" id="sf-msg" hidden></p>
-</form>
+<p class="lead"><span class="ms">Semua subjek, tarikh tugasan dan kiraan detik exam di satu tempat, dengan peringatan terus ke email.</span><span class="en">Every subject, task deadline and exam countdown in one place, with reminders straight to your email.</span></p>
+<div class="hero-act" id="hero-act"></div>
+<p class="note mut"><span class="ms">Percuma. Kami <b>tidak</b> pernah minta kata laluan eLearning.</span><span class="en">Free. We <b>never</b> ask for your eLearning password.</span></p>
 </div>
 </div>
 </div>
@@ -414,6 +415,37 @@ html.app footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 </main>
 <footer><b>jombelajartch</b> · <span class="ms">oleh Muhammad Azri · Tarikh rasmi sentiasa di eLearning UTM.</span><span class="en">by Muhammad Azri · Official dates always live on eLearning UTM.</span></footer>
 
+<div hidden id="blocks">
+<div class="fld" id="blk-name"><label for="sf-nm"><span class="ms">Nama panggilan (pilihan)</span><span class="en">Nickname (optional)</span></label><input id="sf-nm" autocomplete="nickname" maxlength="40"></div>
+<div class="picker" id="blk-pick"><label class="mut sm" for="sp-q"><span class="ms">Subjek saya</span><span class="en">My subjects</span> <span id="sp-n"></span></label>
+<input id="sp-q" type="search" autocomplete="off" placeholder="Cari kod atau nama: SECJ1013, database…" aria-controls="sp-res" aria-autocomplete="list">
+<div class="sp-res" id="sp-res" role="listbox" hidden></div>
+<div class="subpick" id="sf-subs"></div></div>
+<div class="sf" id="blk-mail" style="margin:0;max-width:none">
+<div class="fld"><label for="sf-id"><span class="ms">Username eLearning atau email</span><span class="en">eLearning username or email</span></label><input id="sf-id" autocomplete="username" placeholder="e.g. azri2025 / name@graduate.utm.my"></div>
+<div class="fld" id="sf-em-w" hidden><label for="sf-em"><span class="ms">Email untuk peringatan</span><span class="en">Email for reminders</span></label><input id="sf-em" type="email" autocomplete="email"></div>
+<label class="cons"><input type="checkbox" id="sf-ok"><span><span class="ms">Saya setuju terima email peringatan tugasan dan exam. Boleh berhenti langgan bila-bila masa.</span><span class="en">I agree to receive task and exam reminder emails. Unsubscribe any time.</span></span></label>
+<button class="pill ol" type="button" id="sf-send"><span class="ms">Hantar email pengesahan</span><span class="en">Send confirmation email</span></button>
+<p class="msgok" id="sf-msg" hidden></p>
+</div>
+</div>
+<div class="modal" id="ob" hidden role="dialog" aria-modal="true" aria-labelledby="ob-t"><div class="mbox">
+<div class="mtop"><div class="dots" id="ob-dots"></div><button class="tb" data-close aria-label="Close">×</button></div>
+<div class="mbody" id="ob-body"></div>
+<div class="mfoot"><button class="pill ol sm" id="ob-back"></button><button class="pill" id="ob-next"></button></div>
+</div></div>
+<div class="modal" id="st" hidden role="dialog" aria-modal="true" aria-labelledby="st-t"><div class="mbox">
+<div class="mtop"><h2 id="st-t" style="font-size:28px;font-weight:600"><span class="ms">Tetapan</span><span class="en">Settings</span></h2><button class="tb" data-close aria-label="Close">×</button></div>
+<div class="mbody">
+<section class="sg"><h3><span class="ms">Profil</span><span class="en">Profile</span></h3><div data-slot="name"></div></section>
+<section class="sg"><h3><span class="ms">Subjek saya</span><span class="en">My subjects</span></h3><div data-slot="pick"></div></section>
+<section class="sg"><h3><span class="ms">Peringatan email</span><span class="en">Email reminders</span></h3><p class="mut sm" id="st-mailstat"></p><div data-slot="mail"></div></section>
+<section class="sg"><h3><span class="ms">Bahasa</span><span class="en">Language</span></h3><div class="seg" id="lang-s"><button data-l="en">English</button><button data-l="ms">Bahasa Melayu</button></div></section>
+<section class="sg"><h3><span class="ms">Saiz teks</span><span class="en">Text size</span></h3><div class="seg" id="fs-s"><button data-f="0.9">A−</button><button data-f="1">A</button><button data-f="1.15">A+</button><button data-f="1.3">A++</button></div></section>
+<section class="sg"><h3><span class="ms">Bantuan</span><span class="en">Help</span></h3><div class="btns" style="display:flex;gap:8px;flex-wrap:wrap"><button class="pill ol sm" id="st-tour"><span class="ms">Ulang tur berpandu</span><span class="en">Replay guided tour</span></button><button class="pill ol sm" id="st-ob"><span class="ms">Ulang pendaftaran</span><span class="en">Redo setup</span></button><button class="pill ol sm" id="st-reset"><span class="ms">Padam data dalam browser ini</span><span class="en">Clear data on this browser</span></button></div></section>
+</div>
+<div class="mfoot"><span class="mut sm" id="st-note"></span><button class="pill" id="st-save"><span class="ms">Simpan</span><span class="en">Save</span></button></div>
+</div></div>
 <div class="isheet" id="isheet" role="dialog" aria-label="Install" hidden><div class="ibox">
 <div class="ih"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="LG4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F7BFF"/><stop offset="1" stop-color="#0F4FC4"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#LG4)"/><path d="M18.5 13.2v8.3a4.6 4.6 0 0 1-4.6 4.6h-1.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.5" cy="8.1" r="2.15" fill="#fff"/></svg><div><b>jombelajartch</b><span class="mut sm"><span class="ms">Pasang sebagai app di telefon</span><span class="en">Install as an app on your phone</span></span></div><button class="tb" id="ix" aria-label="Tutup / Close">×</button></div>
 <div id="isteps"></div></div></div>
@@ -435,7 +467,7 @@ const jget=(k,d)=>{try{return JSON.parse(store.get(k))??d}catch(e){return d}};
 const getJSON=async(u,d)=>{try{const r=await fetch(u,{cache:'no-store'});return r.ok?await r.json():d}catch(e){return d}};
 const [J,EL,CFG,CAT]=await Promise.all([getJSON('data/jadual.json',{subjects:[],items:[],updated:''}),getJSON('data/elearning.json',{items:[],synced:null}),getJSON('data/config.json',{}),getJSON('data/courses.json',{courses:[]})]);
 const CATM=Object.fromEntries(CAT.courses.map(c=>[c.c,c]));
-let lang=store.get('jbt-lang')||'ms';
+let lang=store.get('jbt-lang')||'en';
 const T=(ms,en)=>lang==='en'?en:ms;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SUB=Object.fromEntries(J.subjects.map(s=>[s.code,s]));
@@ -578,34 +610,85 @@ document.addEventListener('click',e=>{if(!e.target.closest('.picker'))spr.hidden
 document.getElementById('sf-subs').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){pick.splice(+b.dataset.x,1);drawPick()}});
 document.getElementById('sf-subs').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!==undefined)pick[+i].sec=e.target.value.replace(/\D/g,'').slice(0,3)});
 
-/* ---------- subscribe ---------- */
-const idIn=document.getElementById('sf-id'),emW=document.getElementById('sf-em-w'),emIn=document.getElementById('sf-em'),msg=document.getElementById('sf-msg');
+/* ---------- profile + email ---------- */
+const idIn=document.getElementById('sf-id'),emW=document.getElementById('sf-em-w'),emIn=document.getElementById('sf-em'),msg=document.getElementById('sf-msg'),nmIn=document.getElementById('sf-nm');
 const DOMAIN='graduate.utm.my';
 idIn.addEventListener('input',()=>{const v=idIn.value.trim();const isMail=v.includes('@');emW.hidden=isMail||!v;if(!isMail&&v&&!emIn.dataset.touched)emIn.value=v.toLowerCase().replace(/\s+/g,'')+'@'+DOMAIN});
 emIn.addEventListener('input',()=>emIn.dataset.touched='1');
-if(me){idIn.value=me.id;document.getElementById('sf-nm').value=me.name||'';if(!me.id.includes('@')){emW.hidden=false;emIn.value=me.email}}
-document.getElementById('subf').onsubmit=async e=>{e.preventDefault();const id=idIn.value.trim(),email=(id.includes('@')?id:emIn.value).trim().toLowerCase(),name=document.getElementById('sf-nm').value.trim();
- const subs=pick.map(p=>p.c),secs=Object.fromEntries(pick.filter(p=>p.sec).map(p=>[p.c,p.sec.padStart(2,'0')]));const ok=document.getElementById('sf-ok').checked;
- const show=(h)=>{msg.hidden=false;msg.innerHTML=h};
- if(!id)return show(T('Masukkan username eLearning atau email.','Enter your eLearning username or email.'));
- if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return show(T('Email tidak sah. Semak semula.','That email does not look right.'));
- if(!subs.length)return show(T('Pilih sekurang-kurangnya satu subjek.','Choose at least one subject.'));
- me={id,email,name,subs,secs};store.set('jbt-me',JSON.stringify(me));fillSelects();render();
- if(!ok){show(T(`Disimpan dalam browser ini. Tandakan kotak persetujuan jika mahu peringatan email.`,`Saved in this browser. Tick the consent box if you want email reminders.`));return}
- if(!CFG.appsScriptUrl){show(T('Pilihan subjek disimpan. Peringatan email belum diaktifkan oleh admin web ini.','Your subjects are saved. Email reminders have not been switched on by the site admin yet.'));return}
- show(T('Menghantar…','Sending…'));
- try{await fetch(CFG.appsScriptUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'subscribe',id,email,name,subs:subs.map(c=>secs[c]?c+'-'+secs[c]:c),lang})});
-  show(T(`✓ Hampir siap, ${esc(name||id)}! Kami hantar email pengesahan ke <b>${esc(email)}</b>. Klik pautan dalam email itu untuk mula terima peringatan. Semak folder spam jika tiada.`,`✓ Almost done, ${esc(name||id)}! We sent a confirmation email to <b>${esc(email)}</b>. Click the link in it to start getting reminders. Check spam if you don't see it.`))}
- catch(err){show(T('Tak dapat hantar sekarang. Cuba lagi sebentar.','Could not send right now. Please try again shortly.'))}};
+const showMsg=h=>{msg.hidden=false;msg.innerHTML=h};
+function fillProfile(){nmIn.value=(me&&me.name)||'';idIn.value=(me&&me.id)||'';if(me&&me.id&&!me.id.includes('@')){emW.hidden=false;emIn.value=me.email||''}msg.hidden=true;
+ if(me&&me.subs)pick=me.subs.map(c=>({c,sec:secOf(c)}));drawPick()}
+function saveProfile(){const secs=Object.fromEntries(pick.filter(p=>p.sec).map(p=>[p.c,p.sec.padStart(2,'0')]));
+ me=Object.assign({},me||{},{name:nmIn.value.trim(),subs:pick.map(p=>p.c),secs});store.set('jbt-me',JSON.stringify(me));fillSelects();render();heroAct()}
+async function sendSubscribe(){const id=idIn.value.trim(),email=(id.includes('@')?id:emIn.value).trim().toLowerCase(),name=nmIn.value.trim();
+ if(!id){showMsg(T('Masukkan username eLearning atau email.','Enter your eLearning username or email.'));return false}
+ if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){showMsg(T('Email tidak sah. Semak semula.','That email does not look right.'));return false}
+ if(!pick.length){showMsg(T('Pilih sekurang-kurangnya satu subjek dulu.','Choose at least one subject first.'));return false}
+ if(!document.getElementById('sf-ok').checked){showMsg(T('Tandakan kotak persetujuan untuk terima email.','Tick the consent box to get emails.'));return false}
+ saveProfile();me.id=id;me.email=email;store.set('jbt-me',JSON.stringify(me));
+ if(!CFG.appsScriptUrl){showMsg(T('Peringatan email belum diaktifkan oleh admin web ini.','Email reminders have not been switched on by the site admin yet.'));return false}
+ showMsg(T('Menghantar…','Sending…'));
+ try{await fetch(CFG.appsScriptUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'subscribe',id,email,name,subs:me.subs.map(c=>me.secs[c]?c+'-'+me.secs[c]:c),lang})});
+  me.mail='pending';store.set('jbt-me',JSON.stringify(me));
+  showMsg(T(`✓ Email pengesahan dihantar ke <b>${esc(email)}</b>. Klik pautan dalam email itu untuk mula terima peringatan. Semak folder spam jika tiada.`,`✓ Confirmation email sent to <b>${esc(email)}</b>. Click the link in it to start getting reminders. Check spam if you don't see it.`));return true}
+ catch(err){showMsg(T('Tak dapat hantar sekarang. Cuba lagi sebentar.','Could not send right now. Please try again shortly.'));return false}}
+document.getElementById('sf-send').onclick=()=>sendSubscribe();
+
+/* ---------- modals ---------- */
+const holder=document.getElementById('blocks');let lastFocus=null;
+const SLOT={name:'blk-name',pick:'blk-pick',mail:'blk-mail'};
+function mount(slotEl,id){slotEl.appendChild(document.getElementById(id))}
+function park(){Object.values(SLOT).forEach(id=>{const el=document.getElementById(id);if(el)holder.appendChild(el)})}
+function openModal(m){lastFocus=document.activeElement;m.hidden=false;document.body.style.overflow='hidden';setTimeout(()=>{const f=m.querySelector('.mbody input,.mfoot .pill');f&&f.focus()},60)}
+function closeModal(m){m.hidden=true;document.body.style.overflow='';park();if(lastFocus&&lastFocus.focus)lastFocus.focus()}
+document.querySelectorAll('.modal').forEach(m=>{m.addEventListener('click',e=>{if(e.target===m||e.target.closest('[data-close]')){if(m.id==='ob')finishOb(false);else closeModal(m)}});
+ m.addEventListener('keydown',e=>{if(e.key==='Escape'){if(m.id==='ob')finishOb(false);else closeModal(m)}if(e.key==='Tab'){const f=[...m.querySelectorAll('button,input,select,a[href]')].filter(x=>!x.disabled&&x.offsetParent);if(!f.length)return;const i=f.indexOf(document.activeElement);if(e.shiftKey&&i<=0){e.preventDefault();f[f.length-1].focus()}else if(!e.shiftKey&&i===f.length-1){e.preventDefault();f[0].focus()}}})});
+
+/* onboarding (first visit) */
+const ob=document.getElementById('ob'),obBody=document.getElementById('ob-body');let obStep=0;
+const OB=[
+ ()=>`<h2 id="ob-t">${T('Selamat datang ke jombelajartch 👋','Welcome to jombelajartch 👋')}</h2><p class="lead2">${T('Tiga langkah ringkas: daftar subjek anda, pilih peringatan email, kemudian tur ringkas web ini.','Three quick steps: register your subjects, choose email reminders, then a short tour of the site.')}</p><div data-slot="name"></div>`,
+ ()=>`<h2 id="ob-t">${T('Daftar subjek anda','Register your subjects')}</h2><p class="lead2">${T(`Cari dari ${CAT.courses.length} subjek UTM. Masukkan seksyen supaya tarikh tugasan tepat.`,`Search ${CAT.courses.length} UTM subjects. Add your section so task dates match your class.`)}</p><div data-slot="pick"></div>`,
+ ()=>`<h2 id="ob-t">${T('Peringatan email (pilihan)','Email reminders (optional)')}</h2><p class="lead2">${T('Dapat ringkasan pagi bila tugasan atau exam hampir. Boleh langkau dan hidupkan kemudian di Tetapan.','Get a morning summary when a task or exam is close. You can skip and turn it on later in Settings.')}</p><div data-slot="mail"></div>`,
+ ()=>`<h2 id="ob-t">${T('Siap! 🎉','All set! 🎉')}</h2><p class="lead2">${T(`${pick.length} subjek didaftarkan. Semua boleh ditukar bila-bila masa di <b>Tetapan</b> (ikon ⚙ di atas).`,`${pick.length} subject${pick.length===1?'':'s'} registered. Change anything later in <b>Settings</b> (the ⚙ icon at the top).`)}</p><ul class="ok-list"><li>${T('Tur ringkas tunjuk setiap bahagian web.','A short tour shows each part of the site.')}</li><li>${T('Tekan "Tanya bot" untuk soalan tentang subjek.','Tap "Ask the bot" for subject questions.')}</li></ul>`];
+function obDraw(){park();obBody.innerHTML=OB[obStep]();const sl=obBody.querySelector('[data-slot]');if(sl)mount(sl,SLOT[sl.dataset.slot]);
+ document.getElementById('sf-send').hidden=obStep===2;
+ document.getElementById('ob-dots').innerHTML=OB.map((_,i)=>`<i class="${i<=obStep?'on':''}"></i>`).join('');
+ const back=document.getElementById('ob-back'),next=document.getElementById('ob-next');back.style.visibility=obStep?'visible':'hidden';
+ back.textContent=[T('Kembali','Back'),T('Kembali','Back'),T('Langkau','Skip'),T('Langkau tur','Skip tour')][obStep];
+ next.textContent=[T('Mula →','Start →'),T('Seterusnya →','Next →'),T('Hantar & teruskan →','Send & continue →'),T('Mula tur →','Start tour →')][obStep]}
+function obOpen(){obStep=0;fillProfile();obDraw();openModal(ob)}
+document.getElementById('ob-next').onclick=async()=>{
+ if(obStep===1&&!pick.length){obBody.querySelector('.lead2').innerHTML=`<b style="color:var(--ac)">${T('Pilih sekurang-kurangnya satu subjek.','Pick at least one subject.')}</b>`;document.getElementById('sp-q').focus();return}
+ if(obStep===2){if(!idIn.value.trim()){obStep=3;obDraw();return}const ok=await sendSubscribe();if(!ok)return;setTimeout(()=>{obStep=3;obDraw()},1600);return}
+ if(obStep===3){finishOb(true);return}
+ if(obStep===1)saveProfile();obStep++;obDraw()};
+document.getElementById('ob-back').onclick=()=>{if(obStep===2){obStep=3;obDraw();return}if(obStep===3){finishOb(false);return}obStep=Math.max(0,obStep-1);obDraw()};
+function finishOb(tour){if(pick.length)saveProfile();store.set('jbt-onboarded','1');document.getElementById('sf-send').hidden=false;closeModal(ob);if(tour)setTimeout(()=>document.getElementById('tour-go').click(),300)}
+
+/* settings */
+const st=document.getElementById('st');
+function stOpen(){fillProfile();document.getElementById('sf-send').hidden=false;st.querySelectorAll('[data-slot]').forEach(sl=>mount(sl,SLOT[sl.dataset.slot]));
+ document.getElementById('st-mailstat').textContent=me&&me.mail?T(`Email: ${me.email}${me.mail==='active'?' (aktif)':' (menunggu pengesahan)'}. Hantar semula di bawah jika perlu.`,`Email: ${me.email}${me.mail==='active'?' (active)':' (waiting for confirmation)'}. Send again below if needed.`):T('Belum langgan. Isi di bawah untuk hidupkan.','Not subscribed yet. Fill in below to turn it on.');
+ document.getElementById('st-note').textContent='';openModal(st)}
+document.getElementById('set-b').onclick=stOpen;
+document.getElementById('st-save').onclick=()=>{if(!pick.length){document.getElementById('st-note').textContent=T('Pilih sekurang-kurangnya satu subjek.','Pick at least one subject.');return}saveProfile();document.getElementById('st-note').textContent=T('✓ Disimpan','✓ Saved');setTimeout(()=>closeModal(st),500)};
+document.getElementById('st-tour').onclick=()=>{closeModal(st);setTimeout(()=>document.getElementById('tour-go').click(),250)};
+document.getElementById('st-ob').onclick=()=>{closeModal(st);setTimeout(obOpen,200)};
+document.getElementById('st-reset').onclick=()=>{if(!confirm(T('Padam subjek, tanda siap dan tugasan sendiri dalam browser ini? Langganan email tidak terjejas.','Clear your subjects, done marks and own tasks on this browser? Your email subscription is not affected.')))return;['jbt-me','jbt-mine','jbt-marks','jbt-onboarded','jbt-seen','jbt-toured'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});location.reload()};
+document.getElementById('hdr-cta').onclick=()=>me?stOpen():obOpen();
+function heroAct(){const h=document.getElementById('hero-act');document.getElementById('hdr-cta').hidden=!!me;
+ h.innerHTML=me?`<p style="margin:0;font:500 20px var(--disp)">${T('Selamat kembali','Welcome back')}${me.name?', '+esc(me.name):''} 👋</p><div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center"><a class="pill" href="#subjek">${T('Subjek saya →','My subjects →')}</a><button class="pill ol" id="ha-set">${T('Tetapan','Settings')}</button></div>`
+ :`<button class="pill" id="ha-go" style="min-width:240px">${T('Mula sekarang →','Get started →')}</button><span class="mut sm">${T('Daftar subjek dalam 1 minit','Register your subjects in 1 minute')}</span>`;
+ const g=document.getElementById('ha-go');if(g)g.onclick=obOpen;const t=document.getElementById('ha-set');if(t)t.onclick=stOpen}
 
 /* ---------- settings + panels ---------- */
-function setLang(l){lang=l;root.dataset.lang=l;root.lang=l==='en'?'en':'ms';store.set('jbt-lang',l);document.getElementById('lang-q').textContent=l==='en'?'BM':'EN';
- document.querySelectorAll('#lang-s button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));fillSelects();pushUI();render();botLang();if(typeof drawTut==='function')drawTut()}
+function setLang(l){lang=l;root.dataset.lang=l;root.lang=l==='en'?'en':'ms';store.set('jbt-lang',l);document.getElementById('sp-q').placeholder=T('Cari kod atau nama: SECJ1013, database…','Search code or name: SECJ1013, database…');
+ document.querySelectorAll('#lang-s button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));fillSelects();pushUI();render();botLang();if(typeof drawTut==='function')drawTut();if(typeof heroAct==='function')heroAct();if(typeof ob!=='undefined'&&!ob.hidden)obDraw()}
 function setFs(f){root.style.setProperty('--fs',f);store.set('jbt-fs',f);document.querySelectorAll('#fs-s button').forEach(b=>b.classList.toggle('on',b.dataset.f===String(f)))}
-document.getElementById('lang-q').onclick=()=>setLang(lang==='en'?'ms':'en');
 document.querySelectorAll('#lang-s button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
 document.querySelectorAll('#fs-s button').forEach(b=>b.onclick=()=>setFs(b.dataset.f));
-const pan=[['nb','np'],['set-b','set-p']];
+const pan=[['nb','np']];
 for(const [b,p] of pan)document.getElementById(b).onclick=e=>{e.stopPropagation();for(const [b2,p2] of pan)if(p2!==p){document.getElementById(p2).classList.remove('open');document.getElementById(b2).setAttribute('aria-expanded','false')}const o=document.getElementById(p).classList.toggle('open');document.getElementById(b).setAttribute('aria-expanded',o)};
 document.addEventListener('click',e=>{for(const [b,p] of pan){const P=document.getElementById(p);if(!P.contains(e.target)&&e.target.id!==b){P.classList.remove('open');document.getElementById(b).setAttribute('aria-expanded','false')}}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const [,p] of pan)document.getElementById(p).classList.remove('open')});
@@ -651,10 +734,10 @@ function answer(v){const lo=v.toLowerCase(),now=new Date(),all=mineOnly(items())
 /* ---------- tutorial ---------- */
 const TUT=[
  {k:'mula',ms:'Mula',en:'Start',steps:[
-  ['Isi borang di atas','Fill in the form at the top','Masukkan username eLearning atau email UTM anda. Email @graduate.utm.my diisi sendiri.','Enter your eLearning username or UTM email. The @graduate.utm.my email fills in automatically.','#utama'],
-  ['Pilih subjek anda','Pick your subjects','Tanda subjek yang anda ambil. Web akan tunjuk subjek itu sahaja.','Tick the subjects you take. The site then shows only those.','#utama'],
-  ['Sahkan email','Confirm your email','Tanda kotak persetujuan dan tekan "Mula sekarang". Buka email dan klik "Sahkan peringatan".','Tick the consent box and press "Start now". Open the email and click "Confirm reminders".',null],
-  ['Siap!','Done!','Setiap pagi pukul 8 anda dapat ringkasan tugasan dan exam yang hampir.','Every morning at 8 you get a summary of upcoming tasks and exams.',null]]},
+  ['Tekan "Mula sekarang"','Tap "Get started"','Kali pertama, satu panduan ringkas akan buka sendiri.','On your first visit a short setup opens by itself.','#utama'],
+  ['Daftar subjek','Register subjects','Cari kod atau nama subjek, tambah, dan isi seksyen anda.','Search a subject code or name, add it, and fill in your section.',null],
+  ['Peringatan email','Email reminders','Masukkan username atau email UTM, tanda persetujuan, kemudian klik pautan dalam email.','Enter your UTM username or email, tick consent, then click the link in the email.',null],
+  ['Ubah di Tetapan','Change in Settings','Tekan ikon ⚙ di atas untuk tukar subjek, bahasa, saiz teks atau ulang tur.','Tap the ⚙ icon at the top to change subjects, language, text size or replay the tour.',null]]},
  {k:'app',ms:'Pasang app',en:'Install app',steps:[
   ['Android: tekan ⤓ App','Android: tap ⤓ App','Buka web dalam Chrome dan tekan butang ⤓ App di header, atau menu ⋮ → Pasang app.','Open the site in Chrome and tap ⤓ App in the header, or menu ⋮ → Install app.',null],
   ['iPhone: guna Safari','iPhone: use Safari','Tekan Kongsi (petak dengan anak panah ke atas), kemudian Tambah ke Skrin Utama.','Tap Share (square with an up arrow), then Add to Home Screen.',null],
@@ -676,7 +759,7 @@ function drawTut(){document.getElementById('tut-tabs').innerHTML=TUT.map(t=>`<bu
 document.getElementById('tut-tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tutK=b.dataset.k;drawTut()}});
 /* guided tour */
 const TOUR=[
- ['#subf','Langgan peringatan','Get reminders','Isi username atau email, pilih subjek, dan tekan Mula sekarang. Kami tak pernah minta kata laluan.','Enter your username or email, pick subjects and press Start now. We never ask for passwords.'],
+ ['#set-b','Tetapan','Settings','Tukar subjek, seksyen, peringatan email, bahasa dan saiz teks di sini.','Change subjects, sections, email reminders, language and text size here.'],
  ['#subs','Subjek anda','Your subjects','Tekan "Mula revision" untuk buka nota setiap subjek.','Tap "Start revising" to open each subject\'s notes.'],
  ['#exbig','Kiraan detik exam','Exam countdown','Berapa hari lagi ke exam seterusnya, tempat dan skop.','How long until the next exam, where, and its scope.'],
  ['#list','Tugasan','Tasks','Tarikh dari eLearning. Tekan "Tanda siap" bila dah hantar.','Dates from eLearning. Tap "Mark done" once submitted.'],
@@ -697,7 +780,7 @@ document.getElementById('tour-go').onclick=()=>{tourEnd();ring=document.createEl
 document.addEventListener('keydown',e=>{if(ti>=0){if(e.key==='Escape')tourEnd();if(e.key==='ArrowRight')tourNext()}});
 addEventListener('resize',()=>{if(ti>=0)tourShow()});
 /* start */
-setFs(store.get('jbt-fs')||'1');setLang(lang);drawTut();spy();
+setFs(store.get('jbt-fs')||'1');setLang(lang);drawTut();heroAct();spy();
 setInterval(render,30000);
 setInterval(()=>{const c=document.getElementById('cdbox');if(!c)return;const nx=mineOnly(items()).filter(x=>x.type==='exam'&&x.d&&x.e>=new Date()).sort((a,b)=>a.d-b.d)[0];if(!nx||new Date()>=nx.d)return;const ms=nx.d-new Date(),b=c.querySelectorAll('b');if(b.length===4){b[0].textContent=p2(Math.floor(ms/864e5));b[1].textContent=p2(Math.floor(ms/36e5)%24);b[2].textContent=p2(Math.floor(ms/6e4)%60);b[3].textContent=p2(Math.floor(ms/1e3)%60)}},1000);
 const qs=new URLSearchParams(location.search);
@@ -718,7 +801,8 @@ document.getElementById('ix').onclick=()=>sheet.hidden=true;sheet.addEventListen
 const tb=[...document.querySelectorAll('.ibtm a')];
 function tspy(){let cur='utama';for(const id of ['subjek','exam','tugasan','kalendar']){const el=document.getElementById(id);if(el.getBoundingClientRect().top<=200)cur=id}tb.forEach(a=>a.classList.toggle('on',a.dataset.t===cur))}
 addEventListener('scroll',tspy,{passive:true});tspy();
-/* confirmation landing (?sub=ok) */if(qs.get('sub')==='ok'){msg.hidden=false;msg.innerHTML=T('✓ Langganan disahkan. Anda akan terima peringatan email.','✓ Subscription confirmed. You will get reminder emails.')}
+if(!me&&!store.get('jbt-onboarded')&&qs.get('sub')!=='ok')setTimeout(obOpen,600);
+/* confirmation landing (?sub=ok) */if(qs.get('sub')==='ok'){if(me){me.mail='active';store.set('jbt-me',JSON.stringify(me))}const d=document.createElement('div');d.className='msgok';d.style.cssText='position:fixed;left:50%;top:90px;transform:translateX(-50%);z-index:70;box-shadow:0 10px 30px #0003;background:#fff';d.textContent=T('✓ Langganan disahkan. Anda akan terima peringatan email.','✓ Subscription confirmed. You will get reminder emails.');document.body.append(d);setTimeout(()=>d.remove(),5000)}
 })();
 </script>
 </body>
