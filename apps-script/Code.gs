@@ -1,15 +1,19 @@
 /**
  * jombelajartch · email reminders (Google Apps Script)
- * Paste into a Google Sheet: Extensions → Apps Script. Run setup() once, then Deploy → Web app.
+ * Standalone Apps Script project linked to the subscribers Google Sheet (SHEET_ID).
+ * Run setup() once, then Deploy → Web app (Execute as: Me, Access: Anyone).
  * Stores subscribers in the "Subscribers" sheet. Never asks for or stores passwords.
  */
 const SITE = 'https://azridalimi.github.io/jombelajartch/';
 const TZ = 'Asia/Kuala_Lumpur';
 const SHEET = 'Subscribers';
+// The Google Sheet that stores subscribers (works for a standalone or a sheet-bound script)
+const SHEET_ID = '1vVwxa5I2BzuJMmUDBw5FC1RLf2rVbyqMaV2bteyl61c';
+const book = () => SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive();
 const HEAD = ['Masa', 'Username/ID', 'Nama', 'Email', 'Subjek', 'Bahasa', 'Status', 'Token', 'Pengesahan dihantar'];
 
 function setup() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = book();
   let sh = ss.getSheetByName(SHEET);
   if (!sh) sh = ss.insertSheet(SHEET);
   sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold');
@@ -117,7 +121,7 @@ function loadItems() {
     .map(x => Object.assign({}, x, { d: x.start ? new Date(x.start) : null, sec: sec[x.s] }));
 }
 function mine(r, x) { return !r.subs.length || r.subs.includes(x.s); }
-function sheet() { return SpreadsheetApp.getActive().getSheetByName(SHEET); }
+function sheet() { return book().getSheetByName(SHEET); }
 function findRow(sh, col, val) {
   if (!val) return 0;
   const v = sh.getRange(2, col, Math.max(sh.getLastRow() - 1, 1), 1).getValues();
