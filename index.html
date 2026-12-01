@@ -80,7 +80,19 @@ nav.nv a:hover,nav.nv a.on{color:var(--ac)}
 .fld label{font-size:13px;color:var(--mut)}
 .fld input{font:400 17px var(--text);border:0;border-bottom:1px solid #00000059;padding:10px 0;min-height:44px;background:transparent;border-radius:0}
 .fld input:focus{outline:none;border-bottom:2px solid var(--ac)}
+.picker{display:flex;flex-direction:column;gap:6px;position:relative}
+.picker input[type=search]{font:400 16px var(--text);border:0;border-bottom:1px solid #00000059;padding:10px 0;min-height:44px;background:transparent;border-radius:0}
+.picker input[type=search]:focus{outline:none;border-bottom:2px solid var(--ac)}
+.sp-res{position:absolute;left:0;right:0;top:70px;z-index:10;background:#fff;border-radius:16px;box-shadow:0 16px 40px #00000026;max-height:280px;overflow:auto;padding:6px}
+.sp-res button{display:block;width:100%;text-align:left;border:0;background:transparent;border-radius:10px;padding:8px 10px;cursor:pointer;font-size:14px;line-height:1.35}
+.sp-res button:hover,.sp-res button.act{background:var(--soft)}
+.sp-res button b{color:var(--ac)}
+.sp-res .mut{font-size:12px}
 .subpick{display:flex;flex-wrap:wrap;gap:6px}
+.chipx{display:inline-flex;align-items:center;gap:6px;background:var(--soft);border-radius:999px;padding:4px 4px 4px 12px;font-size:14px;min-height:38px}
+.chipx input{width:44px;font:400 14px var(--text);border:0;border-radius:999px;background:#fff;text-align:center;min-height:30px}
+.chipx button{border:0;background:transparent;width:30px;height:30px;border-radius:50%;cursor:pointer;font-size:16px}
+.chipx button:hover{background:#fff}
 .subpick label{display:inline-flex;align-items:center;gap:6px;font-size:14px;background:var(--soft);border-radius:999px;padding:6px 12px;cursor:pointer;min-height:36px}
 .subpick input{accent-color:var(--ac)}
 .cons{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mut);line-height:1.45}
@@ -317,7 +329,10 @@ html.app footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 <div class="fld"><label for="sf-id"><span class="ms">Username eLearning atau email</span><span class="en">eLearning username or email</span></label><input id="sf-id" autocomplete="username" placeholder="contoh: azri2025 / nama@graduate.utm.my" required></div>
 <div class="fld" id="sf-em-w" hidden><label for="sf-em"><span class="ms">Email untuk peringatan</span><span class="en">Email for reminders</span></label><input id="sf-em" type="email" autocomplete="email"></div>
 <div class="fld"><label for="sf-nm"><span class="ms">Nama panggilan (pilihan)</span><span class="en">Nickname (optional)</span></label><input id="sf-nm" autocomplete="nickname" maxlength="40"></div>
-<div><div class="mut sm" style="margin-bottom:6px"><span class="ms">Subjek saya</span><span class="en">My subjects</span></div><div class="subpick" id="sf-subs"></div></div>
+<div class="picker"><label class="mut sm" for="sp-q"><span class="ms">Subjek saya</span><span class="en">My subjects</span> <span id="sp-n"></span></label>
+<input id="sp-q" type="search" autocomplete="off" placeholder="Cari kod atau nama: SECJ1013, database…" aria-controls="sp-res" aria-autocomplete="list">
+<div class="sp-res" id="sp-res" role="listbox" hidden></div>
+<div class="subpick" id="sf-subs"></div></div>
 <label class="cons"><input type="checkbox" id="sf-ok"><span><span class="ms">Saya setuju terima email peringatan tugasan dan exam. Boleh berhenti langgan bila-bila masa.</span><span class="en">I agree to receive task and exam reminder emails. Unsubscribe any time.</span></span></label>
 <button class="pill" type="submit"><span class="ms">Mula sekarang →</span><span class="en">Start now →</span></button>
 <p class="note mut"><span class="ms">Ya, percuma. Kami <b>tidak</b> minta kata laluan eLearning.</span><span class="en">Yes, it's free. We <b>never</b> ask for your eLearning password.</span></p>
@@ -418,13 +433,15 @@ const root=document.documentElement;
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 const jget=(k,d)=>{try{return JSON.parse(store.get(k))??d}catch(e){return d}};
 const getJSON=async(u,d)=>{try{const r=await fetch(u,{cache:'no-store'});return r.ok?await r.json():d}catch(e){return d}};
-const [J,EL,CFG]=await Promise.all([getJSON('data/jadual.json',{subjects:[],items:[],updated:''}),getJSON('data/elearning.json',{items:[],synced:null}),getJSON('data/config.json',{})]);
+const [J,EL,CFG,CAT]=await Promise.all([getJSON('data/jadual.json',{subjects:[],items:[],updated:''}),getJSON('data/elearning.json',{items:[],synced:null}),getJSON('data/config.json',{}),getJSON('data/courses.json',{courses:[]})]);
+const CATM=Object.fromEntries(CAT.courses.map(c=>[c.c,c]));
 let lang=store.get('jbt-lang')||'ms';
 const T=(ms,en)=>lang==='en'?en:ms;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SUB=Object.fromEntries(J.subjects.map(s=>[s.code,s]));
-const CS=c=>SUB[c]?`${c}-${SUB[c].sec}`:c;
-const subName=c=>SUB[c]?(lang==='en'?SUB[c].en:SUB[c].ms):c;
+const secOf=c=>(me&&me.secs&&me.secs[c])||(SUB[c]&&SUB[c].sec)||'';
+const CS=c=>secOf(c)?`${c}-${secOf(c)}`:c;
+const subName=c=>{const o=SUB[c]||CATM[c];return o?(lang==='en'?o.en:o.ms):c};
 const TYPE=t=>({exam:'Test / Exam',assign:'Assignment',quiz:'Quiz',event:T('Acara','Event')})[t]||t;
 const MON=()=>lang==='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']:['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
 const MONL=()=>lang==='en'?['January','February','March','April','May','June','July','August','September','October','November','December']:['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
@@ -438,13 +455,16 @@ const p2=n=>String(n).padStart(2,'0');
 /* profile (who is using this browser) */
 let me=jget('jbt-me',null);
 const mySubs=()=>me&&me.subs&&me.subs.length?me.subs:J.subjects.map(s=>s.code);
+const eLink=c=>SUB[c]?`${J.elearning}course/view.php?id=${SUB[c].eid}`:`${J.elearning}course/search.php?search=${c}`;
+const subObj=c=>{const a=SUB[c],b=CATM[c];return{code:c,sec:secOf(c),ms:(a||b||{}).ms||c,en:(a||b||{}).en||c,notes:a?a.notes:null}};
 
 /* items */
 let mine=jget('jbt-mine',[]),marks=jget('jbt-marks',{});
 const keyOf=x=>(x.s+x.title).toLowerCase().replace(/[^a-z0-9]/g,'')+(x.start||'').slice(0,10);
 function items(){const seen=new Set(J.items.map(keyOf));const au=(EL.items||[]).filter(x=>!seen.has(keyOf(x)));
  return [...J.items,...au,...mine.map(x=>({...x,mine:true}))].map(x=>{const d=x.start?new Date(x.start):null;return{...x,d,e:x.end?new Date(x.end):d,st:marks[x.id]||x.status}})}
-const mineOnly=a=>a.filter(x=>mySubs().includes(x.s)||x.mine);
+const secOK=x=>{const u=me&&me.secs&&me.secs[x.s],o=SUB[x.s]&&SUB[x.s].sec;return !u||!o||+u===+o};
+const mineOnly=a=>a.filter(x=>x.mine||(mySubs().includes(x.s)&&secOK(x)));
 function rel(x,now){if(!x.d)return{t:T('Tiada tarikh','No date'),c:x.st==='pending'?'late':''};const ms=x.d-now,abs=Math.abs(ms),dd=Math.floor(abs/864e5),hh=Math.floor(abs/36e5)%24,mm=Math.floor(abs/6e4)%60;
  if(x.type==='exam'&&now>=x.d&&now<x.e)return{t:T('Sedang berlangsung','In progress'),c:'soon'};
  const span=dd?T(`${dd} hari`,`${dd} day${dd>1?'s':''}`)+(dd<3&&hh?T(` ${hh} jam`,` ${hh}h`):''):(hh?T(`${hh} jam ${mm} min`,`${hh}h ${mm}m`):T(`${mm} minit`,`${mm} min`));
@@ -459,16 +479,17 @@ function render(){const now=new Date(),all=mineOnly(items());
  const pend=all.filter(x=>x.st==='pending'&&x.type!=='exam'&&(!x.d||x.d<now));
  const nx=exams[0],nt=up.find(x=>x.type!=='exam');
  // feature visuals
- document.getElementById('fv-sub').innerHTML=J.subjects.filter(s=>s.notes&&mySubs().includes(s.code)).slice(0,2).map(s=>`<div class="mini"><b>${s.code}</b><br>${esc(lang==='en'?s.en:s.ms)}</div>`).join('')||`<div class="mini">${T('Pilih subjek anda','Choose your subjects')}</div>`;
+ document.getElementById('fv-sub').innerHTML=mySubs().map(subObj).sort((a,b)=>!!b.notes-!!a.notes).slice(0,2).map(s=>`<div class="mini"><b>${s.code}</b><br>${esc(lang==='en'?s.en:s.ms)}</div>`).join('')||`<div class="mini">${T('Pilih subjek anda','Choose your subjects')}</div>`;
  document.getElementById('fv-ex').innerHTML=nx?`<div class="big">${Math.max(0,Math.floor((nx.d-now)/864e5))} ${T('hari','days')}</div><div style="margin-top:6px">${esc(CS(nx.s))} · ${esc(nx.title)}</div>`:`<div class="big">—</div><div>${T('Tiada exam','No exams')}</div>`;
  document.getElementById('fv-task').innerHTML=(up.filter(x=>x.type!=='exam').slice(0,2).map(x=>`<div class="mini"><b>${esc(CS(x.s))}</b> · ${esc(x.title)}<br><span class="mut">${rel(x,now).t}</span></div>`).join(''))||pend.slice(0,2).map(x=>`<div class="mini"><b>${esc(CS(x.s))}</b> · ${esc(x.title)}<br><span class="mut">${T('Belum hantar','Not submitted')}</span></div>`).join('')||`<div class="mini">${T('Semua tugasan selesai 🎉','All tasks done 🎉')}</div>`;
  document.getElementById('proof').innerHTML=T(`<b>${mySubs().length} subjek</b>, <b>${exams.length} exam</b> akan datang dan <b>${pend.length}</b> tugasan belum hantar.`,`<b>${mySubs().length} subjects</b>, <b>${exams.length} upcoming exam${exams.length===1?'':'s'}</b> and <b>${pend.length}</b> tasks not submitted.`);
  // subjects
- document.getElementById('sub-intro').textContent=me?T(`Subjek pilihan ${me.name||me.id}. Tukar pilihan di borang atas.`,`${me.name||me.id}'s chosen subjects. Change them in the form above.`):T('Klik "Mula revision" untuk buka nota subjek itu.','Click "Start revising" to open that subject\'s notes.');
- document.getElementById('subs').innerHTML=J.subjects.filter(s=>mySubs().includes(s.code)).map(s=>{const n=up.find(x=>x.s===s.code);
-  return `<article class="sub ${s.notes?'':'nonote'}"><div class="code"><span>${s.code}-${s.sec}</span><span>${s.notes?T('Nota tersedia','Notes ready'):T('Nota akan datang','Notes coming')}</span></div><h3>${esc(lang==='en'?s.en:s.ms)}</h3><p class="mut sm" style="margin:0">${esc(lang==='en'?s.ms:s.en)}</p>
+ document.getElementById('sub-intro').textContent=me?T(`Subjek pilihan ${me.name||me.id}. ${CAT.courses.length} subjek UTM boleh dipilih.`,`${me.name||me.id}'s chosen subjects. ${CAT.courses.length} UTM subjects to choose from.`):T(`Contoh subjek. Pilih subjek anda sendiri dari ${CAT.courses.length} subjek UTM di borang atas.`,`Sample subjects. Pick your own from ${CAT.courses.length} UTM subjects in the form above.`);
+ document.getElementById('subs').innerHTML=mySubs().map(subObj).map(s=>{const n=up.find(x=>x.s===s.code);
+  return `<article class="sub ${s.notes?'':'nonote'}"><div class="code"><span>${s.sec?s.code+'-'+s.sec:s.code}</span><span>${s.notes?T('Nota tersedia','Notes ready'):T('Nota akan datang','Notes coming')}</span></div><h3>${esc(lang==='en'?s.en:s.ms)}</h3><p class="mut sm" style="margin:0">${esc(lang==='en'?s.ms:s.en)}</p>
   <div class="nx">${n?`<b>${esc(n.title)}</b><br><span class="rel ${rel(n,now).c}">${rel(n,now).t}</span>`:`<span class="mut">${T('Tiada tugasan akan datang','No upcoming tasks')}</span>`}</div>
-  <div class="acts">${s.notes?`<a class="pill sm" href="${s.notes}">${T('Mula revision','Start revising')}</a>`:''}<a class="tl" href="${J.elearning}course/view.php?id=${s.eid}" target="_blank" rel="noopener">eLearning ↗</a></div></article>`}).join('');
+  <div class="acts">${s.notes?`<a class="pill sm" href="${s.notes}">${T('Mula revision','Start revising')}</a>`:''}<a class="tl" href="${eLink(s.code)}" target="_blank" rel="noopener">eLearning ↗</a></div></article>`}).join('')+`<button class="sub" id="add-sub" style="border:2px dashed var(--line);background:transparent;cursor:pointer;align-items:center;justify-content:center;font:500 18px var(--text);color:var(--ac)">+ ${T('Tambah / tukar subjek','Add / change subjects')}</button>`;
+ document.getElementById('add-sub').onclick=()=>{document.getElementById('utama').scrollIntoView();setTimeout(()=>document.getElementById('sp-q').focus(),400)};
  // exam big
  const eb=document.getElementById('exbig');
  if(nx){const live=now>=nx.d,ms=Math.max(0,nx.d-now);
@@ -535,9 +556,27 @@ document.getElementById('sf2').onchange=e=>{sf=e.target.value;render()};
 document.getElementById('addf').onsubmit=e=>{e.preventDefault();const v=id=>document.getElementById(id).value.trim();const dt=v('af-d');if(!dt)return;const start=new Date(dt+':00+08:00'),type=v('af-t');
  mine.push({id:'mine-'+Date.now(),s:v('af-s'),type,title:v('af-n'),start:start.toISOString(),end:type==='exam'?new Date(start.getTime()+2*36e5).toISOString():null,venue:v('af-v')||null,status:'pending'});
  store.set('jbt-mine',JSON.stringify(mine));e.target.reset();render()};
-function fillSelects(){document.getElementById('sf2').innerHTML=`<option value="">${T('Semua subjek','All subjects')}</option>`+J.subjects.filter(s=>mySubs().includes(s.code)).map(s=>`<option value="${s.code}" ${s.code===sf?'selected':''}>${s.code}-${s.sec}</option>`).join('');
- document.getElementById('af-s').innerHTML=J.subjects.map(s=>`<option value="${s.code}">${s.code}-${s.sec}</option>`).join('')+`<option value="Lain">${T('Lain-lain','Other')}</option>`;
- document.getElementById('sf-subs').innerHTML=J.subjects.map(s=>`<label><input type="checkbox" value="${s.code}" ${(!me||mySubs().includes(s.code))?'checked':''}>${s.code}</label>`).join('')}
+function fillSelects(){document.getElementById('sf2').innerHTML=`<option value="">${T('Semua subjek','All subjects')}</option>`+mySubs().map(c=>`<option value="${c}" ${c===sf?'selected':''}>${CS(c)}</option>`).join('');
+ document.getElementById('af-s').innerHTML=mySubs().map(c=>`<option value="${c}">${CS(c)}</option>`).join('')+`<option value="Lain">${T('Lain-lain','Other')}</option>`;
+ drawPick()}
+
+/* ---------- subject picker ---------- */
+let pick=me&&me.subs?me.subs.map(c=>({c,sec:secOf(c)})):[];
+const spq=document.getElementById('sp-q'),spr=document.getElementById('sp-res');
+function drawPick(){document.getElementById('sp-n').textContent=pick.length?`(${pick.length})`:'';
+ document.getElementById('sf-subs').innerHTML=pick.map((p,i)=>`<span class="chipx"><b>${p.c}</b><span class="mut">${T('Sek.','Sec.')}</span><input inputmode="numeric" maxlength="3" value="${esc(p.sec)}" data-i="${i}" aria-label="${T('Seksyen','Section')} ${p.c}" placeholder="01"><button type="button" data-x="${i}" aria-label="${T('Buang','Remove')} ${p.c}">×</button></span>`).join('')||`<span class="mut sm">${T('Belum pilih. Taip kod atau nama subjek di atas.','None yet. Type a subject code or name above.')}</span>`}
+let spAct=-1,spList=[];
+function spSearch(){const q=spq.value.trim().toLowerCase();if(!q){spr.hidden=true;return}
+ const words=q.split(/\s+/);spList=CAT.courses.filter(c=>{const h=(c.c+' '+c.ms+' '+c.en).toLowerCase();return words.every(w=>h.includes(w))&&!pick.some(p=>p.c===c.c)}).slice(0,30);spAct=-1;
+ spr.innerHTML=spList.length?spList.map((c,i)=>`<button type="button" role="option" data-i="${i}"><b>${c.c}</b> ${esc(lang==='en'?c.en:c.ms)}<br><span class="mut">${esc(lang==='en'?c.ms:c.en)} · ${esc(CAT.faculties[c.f]||'')}${SUB[c.c]&&SUB[c.c].notes?' · '+T('ada nota','has notes'):''}</span></button>`).join(''):`<p class="mut sm" style="margin:8px">${T('Tiada padanan.','No match.')}</p>`;spr.hidden=false}
+function spAdd(c){if(!pick.some(p=>p.c===c.c))pick.push({c:c.c,sec:secOf(c.c)});spq.value='';spr.hidden=true;drawPick();spq.focus()}
+spq.addEventListener('input',spSearch);
+spq.addEventListener('keydown',e=>{const b=[...spr.querySelectorAll('button')];if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();spAct=Math.max(0,Math.min(b.length-1,spAct+(e.key==='ArrowDown'?1:-1)));b.forEach((x,i)=>x.classList.toggle('act',i===spAct))}
+ else if(e.key==='Enter'){e.preventDefault();const i=spAct>=0?spAct:0;if(spList[i])spAdd(spList[i])}else if(e.key==='Escape')spr.hidden=true});
+spr.addEventListener('click',e=>{const b=e.target.closest('button');if(b)spAdd(spList[+b.dataset.i])});
+document.addEventListener('click',e=>{if(!e.target.closest('.picker'))spr.hidden=true});
+document.getElementById('sf-subs').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(b){pick.splice(+b.dataset.x,1);drawPick()}});
+document.getElementById('sf-subs').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!==undefined)pick[+i].sec=e.target.value.replace(/\D/g,'').slice(0,3)});
 
 /* ---------- subscribe ---------- */
 const idIn=document.getElementById('sf-id'),emW=document.getElementById('sf-em-w'),emIn=document.getElementById('sf-em'),msg=document.getElementById('sf-msg');
@@ -546,16 +585,16 @@ idIn.addEventListener('input',()=>{const v=idIn.value.trim();const isMail=v.incl
 emIn.addEventListener('input',()=>emIn.dataset.touched='1');
 if(me){idIn.value=me.id;document.getElementById('sf-nm').value=me.name||'';if(!me.id.includes('@')){emW.hidden=false;emIn.value=me.email}}
 document.getElementById('subf').onsubmit=async e=>{e.preventDefault();const id=idIn.value.trim(),email=(id.includes('@')?id:emIn.value).trim().toLowerCase(),name=document.getElementById('sf-nm').value.trim();
- const subs=[...document.querySelectorAll('#sf-subs input:checked')].map(i=>i.value);const ok=document.getElementById('sf-ok').checked;
+ const subs=pick.map(p=>p.c),secs=Object.fromEntries(pick.filter(p=>p.sec).map(p=>[p.c,p.sec.padStart(2,'0')]));const ok=document.getElementById('sf-ok').checked;
  const show=(h)=>{msg.hidden=false;msg.innerHTML=h};
  if(!id)return show(T('Masukkan username eLearning atau email.','Enter your eLearning username or email.'));
  if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email))return show(T('Email tidak sah. Semak semula.','That email does not look right.'));
  if(!subs.length)return show(T('Pilih sekurang-kurangnya satu subjek.','Choose at least one subject.'));
- me={id,email,name,subs};store.set('jbt-me',JSON.stringify(me));fillSelects();render();
+ me={id,email,name,subs,secs};store.set('jbt-me',JSON.stringify(me));fillSelects();render();
  if(!ok){show(T(`Disimpan dalam browser ini. Tandakan kotak persetujuan jika mahu peringatan email.`,`Saved in this browser. Tick the consent box if you want email reminders.`));return}
  if(!CFG.appsScriptUrl){show(T('Pilihan subjek disimpan. Peringatan email belum diaktifkan oleh admin web ini.','Your subjects are saved. Email reminders have not been switched on by the site admin yet.'));return}
  show(T('Menghantar…','Sending…'));
- try{await fetch(CFG.appsScriptUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'subscribe',id,email,name,subs,lang})});
+ try{await fetch(CFG.appsScriptUrl,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'subscribe',id,email,name,subs:subs.map(c=>secs[c]?c+'-'+secs[c]:c),lang})});
   show(T(`✓ Hampir siap, ${esc(name||id)}! Kami hantar email pengesahan ke <b>${esc(email)}</b>. Klik pautan dalam email itu untuk mula terima peringatan. Semak folder spam jika tiada.`,`✓ Almost done, ${esc(name||id)}! We sent a confirmation email to <b>${esc(email)}</b>. Click the link in it to start getting reminders. Check spam if you don't see it.`))}
  catch(err){show(T('Tak dapat hantar sekarang. Cuba lagi sebentar.','Could not send right now. Please try again shortly.'))}};
 

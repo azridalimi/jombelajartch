@@ -54,7 +54,7 @@ function doGet(e) {
 function subscribe(b) {
   const email = String(b.email || '').trim().toLowerCase();
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return;
-  const subs = (b.subs || []).filter(s => /^[A-Z]{4}\d{4}$/.test(s)).join(',');
+  const subs = (b.subs || []).map(String).filter(s => /^[A-Z]{4}\d{4}(-\d{1,3})?$/.test(s)).slice(0, 20).join(',');
   const sh = sheet();
   let row = findRow(sh, 4, email);
   const now = new Date();
@@ -120,7 +120,7 @@ function loadItems() {
     .filter(x => x.status !== 'done')
     .map(x => Object.assign({}, x, { d: x.start ? new Date(x.start) : null, sec: sec[x.s] }));
 }
-function mine(r, x) { return !r.subs.length || r.subs.includes(x.s); }
+function mine(r, x) { return !r.subs.length || r.subs.some(s => { const [c, sec] = s.split('-'); return c === x.s && (!sec || !x.sec || +sec === +x.sec); }); }
 function sheet() { return book().getSheetByName(SHEET); }
 function findRow(sh, col, val) {
   if (!val) return 0;
