@@ -2,10 +2,17 @@
 <html lang="ms" data-lang="ms">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>jombelajartch · Belajar lebih teratur</title>
 <meta name="description" content="jombelajartch: semua subjek, tarikh tugasan, kiraan detik exam dan peringatan email dalam satu tempat.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 32 32' xmlns='http://www.w3.org/2000/svg'%3E%3Cdefs%3E%3ClinearGradient id='LG' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232F7BFF'/%3E%3Cstop offset='1' stop-color='%230F4FC4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='9' fill='url(%23LG)'/%3E%3Cpath d='M18.5 13.2v8.3a4.6 4.6 0 0 1-4.6 4.6h-1.4' fill='none' stroke='%23fff' stroke-width='3.4' stroke-linecap='round'/%3E%3Ccircle cx='18.5' cy='8.1' r='2.15' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="jombelajartch">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Wix+Madefor+Display:wght@400;500;600;700;800&amp;family=Wix+Madefor+Text:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
 <style>
@@ -187,6 +194,26 @@ details.add summary::-webkit-details-marker{display:none}
 footer{padding:48px 20px 110px;font-size:14px;color:var(--mut);text-align:center}
 
 /* bot */
+/* install sheet + app mode */
+.isheet{position:fixed;inset:0;z-index:60;background:#0006;display:flex;align-items:flex-end;justify-content:center}
+.ibox{background:#fff;width:min(480px,100%);border-radius:28px 28px 0 0;padding:20px 22px calc(24px + env(safe-area-inset-bottom))}
+.ih{display:flex;align-items:center;gap:12px;margin-bottom:12px}.ih svg{width:48px;height:48px}.ih b{display:block;font:700 18px var(--disp)}
+.ih .tb{margin-left:auto;font-size:22px}
+.isteps{margin:0;padding-left:22px}.isteps li{margin:8px 0}
+.ibtm{display:none}
+html.app header.top{padding-top:env(safe-area-inset-top)}
+html.app #hdr-cta,html.app #inst{display:none!important}
+html.app footer{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+@media(max-width:760px){
+ html.app nav.nv{display:none}
+ html.app .ibtm{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:48;background:#fffffff5;backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+ html.app .ibtm a{display:flex;flex-direction:column;align-items:center;gap:2px;text-decoration:none;font-size:11px;min-height:48px;justify-content:center;color:var(--mut)}
+ html.app .ibtm a.on{color:var(--ac)}
+ html.app .ibtm svg{width:22px;height:22px}
+ html.app #bot-b{bottom:calc(76px + env(safe-area-inset-bottom))}
+ html.app #bot{height:calc(88dvh - env(safe-area-inset-top))}
+ html.app{scroll-padding-top:80px}
+}
 #bot-b{position:fixed;right:20px;bottom:20px;z-index:50;height:56px;padding:0 22px 0 16px;border:0;border-radius:999px;background:#000;color:#fff;font:500 16px var(--text);display:flex;align-items:center;gap:10px;cursor:pointer;box-shadow:0 12px 30px #0000003a}
 #bot-b svg{width:26px;height:26px}
 #bot-b[aria-expanded=true]{display:none}
@@ -245,6 +272,7 @@ footer{padding:48px 20px 110px;font-size:14px;color:var(--mut);text-align:center
 <button class="tb" id="nb" aria-expanded="false" aria-controls="np" aria-label="Notifikasi / Notifications">🔔<span class="dot" id="ncount" hidden></span></button>
 <button class="tb" id="lang-q">EN</button>
 <button class="tb" id="set-b" aria-expanded="false" aria-controls="set-p" aria-label="Saiz teks / Text size">Aa</button>
+<button class="tb" id="inst" hidden aria-label="Pasang app / Install app">⤓ <span class="ms">App</span><span class="en">App</span></button>
 <a class="pill sm" href="#utama" id="hdr-cta"><span class="ms">Langgan</span><span class="en">Subscribe</span></a>
 </div>
 <div class="panel" id="np" role="dialog" aria-label="Notifications">
@@ -348,6 +376,10 @@ footer{padding:48px 20px 110px;font-size:14px;color:var(--mut);text-align:center
 </main>
 <footer><b>jombelajartch</b> · <span class="ms">oleh Muhammad Azri · Tarikh rasmi sentiasa di eLearning UTM.</span><span class="en">by Muhammad Azri · Official dates always live on eLearning UTM.</span></footer>
 
+<div class="isheet" id="isheet" role="dialog" aria-label="Install" hidden><div class="ibox">
+<div class="ih"><svg viewBox="0 0 32 32" aria-hidden="true"><defs><linearGradient id="LG4" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F7BFF"/><stop offset="1" stop-color="#0F4FC4"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#LG4)"/><path d="M18.5 13.2v8.3a4.6 4.6 0 0 1-4.6 4.6h-1.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.5" cy="8.1" r="2.15" fill="#fff"/></svg><div><b>jombelajartch</b><span class="mut sm"><span class="ms">Pasang sebagai app di telefon</span><span class="en">Install as an app on your phone</span></span></div><button class="tb" id="ix" aria-label="Tutup / Close">×</button></div>
+<div id="isteps"></div></div></div>
+<nav class="ibtm" aria-label="App"><a href="#utama" data-t="utama"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span><span class="ms">Utama</span><span class="en">Home</span></span></a><a href="#subjek" data-t="subjek"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/></svg><span><span class="ms">Subjek</span><span class="en">Subjects</span></span></a><a href="#exam" data-t="exam"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2"/><path d="M9 2h6"/></svg><span><span class="ms">Exam</span><span class="en">Exam</span></span></a><a href="#tugasan" data-t="tugasan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><span><span class="ms">Tugasan</span><span class="en">Tasks</span></span></a><a href="#kalendar" data-t="kalendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg><span><span class="ms">Kalendar</span><span class="en">Calendar</span></span></a></nav>
 <button id="bot-b" aria-expanded="false" aria-controls="bot"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="19" rx="7" fill="#fff"/><path d="M10 24l-3 5 8-5z" fill="#fff"/><circle cx="12" cy="14.5" r="2.2" fill="#000"/><circle cx="20" cy="14.5" r="2.2" fill="#000"/></svg><span><span class="ms">Tanya bot</span><span class="en">Ask the bot</span></span></button>
 <section id="bot" role="dialog" aria-label="jombelajartch bot">
 <div class="bot-h"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><defs><linearGradient id="LG3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2F7BFF"/><stop offset="1" stop-color="#0F4FC4"/></linearGradient></defs><rect width="32" height="32" rx="9" fill="url(#LG3)"/><path d="M18.5 13.2v8.3a4.6 4.6 0 0 1-4.6 4.6h-1.4" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="18.5" cy="8.1" r="2.15" fill="#fff"/></svg><div><b>jombelajartch bot</b><small><span class="ms">Tanya tentang subjek, tugasan dan exam</span><span class="en">Ask about subjects, tasks and exams</span></small></div><button id="bot-x" aria-label="Tutup / Close">×</button></div>
@@ -441,7 +473,7 @@ function alerts(now,all){const A=[];
 function notif(now,all){const A=alerts(now,all),c=document.getElementById('ncount');c.hidden=!A.length;c.textContent=A.length;
  document.getElementById('nlist').innerHTML=A.length?A.map(({x,u,t})=>`<a class="ni ${u?'urgent':''}" href="#${x.type==='exam'?'exam':'tugasan'}"><span class="k">${t}</span><br><b>${esc(CS(x.s))}</b> · ${esc(x.title)}<br><span style="opacity:.75">${rel(x,now).t}</span></a>`).join(''):`<p class="mut sm" style="margin:0">${T('Tiada notifikasi.','No notifications.')}</p>`;
  try{if('Notification' in window&&Notification.permission==='granted'){const seen=jget('jbt-seen',{});
-  for(const {x,u} of A){if(!x.d||x.d<now)continue;const k=x.id+(u?'u':'w');if(seen[k])continue;seen[k]=1;new Notification(`${CS(x.s)}: ${x.title}`,{body:`${fmt(x.d)} · ${rel(x,now).t}`,tag:k})}
+  for(const {x,u} of A){if(!x.d||x.d<now)continue;const k=x.id+(u?'u':'w');if(seen[k])continue;seen[k]=1;const opt={body:`${fmt(x.d)} · ${rel(x,now).t}`,tag:k,icon:'icons/icon-192.png',badge:'icons/icon-192.png',data:{url:'./?app=1#'+(x.type==='exam'?'exam':'tugasan')}};navigator.serviceWorker&&navigator.serviceWorker.ready?navigator.serviceWorker.ready.then(r=>r.showNotification(`${CS(x.s)}: ${x.title}`,opt)).catch(()=>new Notification(`${CS(x.s)}: ${x.title}`,opt)):new Notification(`${CS(x.s)}: ${x.title}`,opt)}
   store.set('jbt-seen',JSON.stringify(seen))}}catch(e){}}
 const pb=document.getElementById('push');
 function pushUI(){const n=document.getElementById('push-note');if(!('Notification' in window)){pb.hidden=true;n.textContent=T('Browser ini tidak menyokong notifikasi.','This browser does not support notifications.');return}
@@ -557,8 +589,25 @@ function answer(v){const lo=v.toLowerCase(),now=new Date(),all=mineOnly(items())
 setFs(store.get('jbt-fs')||'1');setLang(lang);spy();
 setInterval(render,30000);
 setInterval(()=>{const c=document.getElementById('cdbox');if(!c)return;const nx=mineOnly(items()).filter(x=>x.type==='exam'&&x.d&&x.e>=new Date()).sort((a,b)=>a.d-b.d)[0];if(!nx||new Date()>=nx.d)return;const ms=nx.d-new Date(),b=c.querySelectorAll('b');if(b.length===4){b[0].textContent=p2(Math.floor(ms/864e5));b[1].textContent=p2(Math.floor(ms/36e5)%24);b[2].textContent=p2(Math.floor(ms/6e4)%60);b[3].textContent=p2(Math.floor(ms/1e3)%60)}},1000);
-/* confirmation landing (?sub=ok) */
-const qs=new URLSearchParams(location.search);if(qs.get('sub')==='ok'){msg.hidden=false;msg.innerHTML=T('✓ Langganan disahkan. Anda akan terima peringatan email.','✓ Subscription confirmed. You will get reminder emails.')}
+const qs=new URLSearchParams(location.search);
+/* ---------- mobile app (PWA) ---------- */
+const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(standalone||qs.get('app')==='1')root.classList.add('app');
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+let deferred=null;const inst=document.getElementById('inst'),sheet=document.getElementById('isheet'),steps=document.getElementById('isteps');
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;if(!standalone)inst.hidden=false});
+if(isIOS&&!standalone)inst.hidden=false;
+addEventListener('appinstalled',()=>{inst.hidden=true;sheet.hidden=true});
+inst.onclick=async()=>{if(deferred){deferred.prompt();await deferred.userChoice.catch(()=>{});deferred=null;inst.hidden=true;return}
+ steps.innerHTML=isIOS?T('<ol class="isteps"><li>Buka web ini dalam <b>Safari</b>.</li><li>Tekan butang <b>Kongsi</b> (petak dengan anak panah ke atas).</li><li>Pilih <b>Tambah ke Skrin Utama</b>, kemudian <b>Tambah</b>.</li></ol>','<ol class="isteps"><li>Open this site in <b>Safari</b>.</li><li>Tap <b>Share</b> (the square with an up arrow).</li><li>Choose <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>')
+ :T('<ol class="isteps"><li>Buka menu browser <b>⋮</b>.</li><li>Pilih <b>Pasang app</b> atau <b>Tambah ke skrin utama</b>.</li></ol>','<ol class="isteps"><li>Open the browser menu <b>⋮</b>.</li><li>Choose <b>Install app</b> or <b>Add to Home screen</b>.</li></ol>');
+ sheet.hidden=false};
+document.getElementById('ix').onclick=()=>sheet.hidden=true;sheet.addEventListener('click',e=>{if(e.target===sheet)sheet.hidden=true});
+const tb=[...document.querySelectorAll('.ibtm a')];
+function tspy(){let cur='utama';for(const id of ['subjek','exam','tugasan','kalendar']){const el=document.getElementById(id);if(el.getBoundingClientRect().top<=200)cur=id}tb.forEach(a=>a.classList.toggle('on',a.dataset.t===cur))}
+addEventListener('scroll',tspy,{passive:true});tspy();
+/* confirmation landing (?sub=ok) */if(qs.get('sub')==='ok'){msg.hidden=false;msg.innerHTML=T('✓ Langganan disahkan. Anda akan terima peringatan email.','✓ Subscription confirmed. You will get reminder emails.')}
 })();
 </script>
 </body>
