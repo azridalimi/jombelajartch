@@ -271,6 +271,7 @@ let lang=store.get('jbt-lang')||'ms';
 const T=(ms,en)=>lang==='en'?en:ms;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const SUB=Object.fromEntries(J.subjects.map(s=>[s.code,s]));
+const CS=c=>SUB[c]?`${c}-${SUB[c].sec}`:c;
 const subName=c=>SUB[c]?(lang==='en'?SUB[c].en:SUB[c].ms):c;
 const TYPE=t=>({exam:'Test / Exam',assign:'Assignment',quiz:'Quiz',event:T('Acara','Event')})[t]||t;
 const MON=()=>lang==='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']:['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
@@ -302,7 +303,7 @@ function render(){const now=new Date(),all=items();
  // next exam card
  const nx=exams[0],nc=document.getElementById('next');
  if(nx){const live=now>=nx.d;const ms=Math.max(0,nx.d-now);const p=n=>String(n).padStart(2,'0');
-  nc.innerHTML=`<span class="badge dark" style="align-self:flex-start">${T('Exam seterusnya','Next exam')} · ${esc(nx.s)}</span><h3>${esc(nx.title)}</h3><p class="muted" style="margin:0">${esc(subName(nx.s))}</p>
+  nc.innerHTML=`<span class="badge dark" style="align-self:flex-start">${T('Exam seterusnya','Next exam')} · ${esc(CS(nx.s))}</span><h3>${esc(nx.title)}</h3><p class="muted" style="margin:0">${esc(subName(nx.s))}</p>
   <dl><dt>${T('Bila','When')}</dt><dd>${fmt(nx.d)}${nx.e&&nx.e>nx.d?' – '+fmt(nx.e).split('· ')[1]:''}</dd>${nx.venue?`<dt>${T('Tempat','Venue')}</dt><dd>${esc(nx.venue)}</dd>`:''}${nx.scope?`<dt>${T('Skop','Scope')}</dt><dd>${esc(nx.scope)}</dd>`:''}</dl>
   <div class="cd">${live?`<div><b>${T('Sedang','Now')}</b><small>${T('Semoga berjaya!','Good luck!')}</small></div>`:[[Math.floor(ms/864e5),T('hari','days')],[Math.floor(ms/36e5)%24,T('jam','hours')],[Math.floor(ms/6e4)%60,T('minit','mins')],[Math.floor(ms/1e3)%60,T('saat','secs')]].map(([v,l])=>`<div><b>${p(v)}</b><small>${l}</small></div>`).join('')}</div>
   <div class="btns">${SUB[nx.s]&&SUB[nx.s].notes?`<a class="btn sm" href="${SUB[nx.s].notes}">${T('Revision sekarang','Revise now')}</a>`:''}<a class="btn sm ghost" href="#exam">${T('Semua exam','All exams')}</a></div>`}
@@ -314,13 +315,13 @@ function render(){const now=new Date(),all=items();
   <div class="nx">${n?`<b>${esc(n.title)}</b><br>${fmt(n.d)} · <span class="rel ${r.c}">${r.t}</span>`:T('Tiada tugasan akan datang.','No upcoming tasks.')}</div>
   <div class="btns">${s.notes?`<a class="btn sm" href="${s.notes}">${T('Mula revision','Start revising')}</a>`:''}<a class="btn sm ghost" href="${J.elearning}course/view.php?id=${s.eid}" target="_blank" rel="noopener">eLearning ↗</a></div></article>`}).join('');
  // exams
- document.getElementById('exams').innerHTML=exams.length?exams.map(x=>{const r=rel(x,now);return `<div class="ex ${r.c==='soon'&&now>=x.d?'live':''}"><span class="badge dark" style="align-self:flex-start">${esc(x.s)}${x.mine?' · '+T('sendiri','mine'):''}</span><h3 style="font-size:20px">${esc(x.title)}</h3><p style="margin:0">${fmt(x.d)}${x.venue?'<br>'+esc(x.venue):''}${x.scope?'<br><span class="muted">'+esc(x.scope)+'</span>':''}</p><p class="rel ${r.c}" style="text-align:left;margin:0;font-size:18px">${r.t}</p></div>`}).join(''):`<div class="empty">${T('Tiada exam akan datang.','No upcoming exams.')}</div>`;
+ document.getElementById('exams').innerHTML=exams.length?exams.map(x=>{const r=rel(x,now);return `<div class="ex ${r.c==='soon'&&now>=x.d?'live':''}"><span class="badge dark" style="align-self:flex-start">${esc(CS(x.s))}${x.mine?' · '+T('sendiri','mine'):''}</span><h3 style="font-size:20px">${esc(x.title)}</h3><p style="margin:0">${fmt(x.d)}${x.venue?'<br>'+esc(x.venue):''}${x.scope?'<br><span class="muted">'+esc(x.scope)+'</span>':''}</p><p class="rel ${r.c}" style="text-align:left;margin:0;font-size:18px">${r.t}</p></div>`}).join(''):`<div class="empty">${T('Tiada exam akan datang.','No upcoming exams.')}</div>`;
  // list
  let L=tab==='up'?up:tab==='pend'?pend:tab==='done'?all.filter(x=>x.st==='done').sort((a,b)=>(b.d||0)-(a.d||0)):all.slice().sort((a,b)=>(b.d||0)-(a.d||0));
  if(sf)L=L.filter(x=>x.s===sf);
  document.getElementById('list').innerHTML=L.length?L.map(x=>{const r=rel(x,now),m=x.d?MY(x.d):null;
   return `<div class="it ${x.type==='exam'?'exam':''} ${x.st==='done'?'done':''}"><div class="d">${m?`<b>${m.getUTCDate()}</b><span>${MON()[m.getUTCMonth()]}</span>`:'<b>–</b><span>?</span>'}</div>
-  <div><h4>${esc(x.title)}</h4><div class="meta">${esc(x.s)} · ${TYPE(x.type)}${x.d?' · '+fmt(x.d):''}${x.venue?' · '+esc(x.venue):''}${x.mine?' · '+T('ditambah sendiri','added by you'):''}${x.auto?' · '+T('auto dari eLearning','auto from eLearning'):''}</div></div>
+  <div><h4>${esc(x.title)}</h4><div class="meta">${esc(CS(x.s))} · ${TYPE(x.type)}${x.d?' · '+fmt(x.d):''}${x.venue?' · '+esc(x.venue):''}${x.mine?' · '+T('ditambah sendiri','added by you'):''}${x.auto?' · '+T('auto dari eLearning','auto from eLearning'):''}</div></div>
   <div class="rt"><div class="rel ${r.c}">${x.st==='done'&&x.type!=='exam'?T('✓ Dihantar','✓ Submitted'):r.t}</div><div class="acts">${x.type!=='exam'?`<button class="chk ${x.st==='done'?'on':''}" data-done="${x.id}">${x.st==='done'?T('Tanda belum','Mark not done'):T('Tanda siap','Mark done')}</button>`:''}${x.mine?`<button class="chk" data-del="${x.id}">${T('Padam','Delete')}</button>`:''}</div></div></div>`}).join(''):`<div class="empty">${tab==='up'?T('Tiada tugasan akan datang. Semak eLearning untuk tugasan baru.','No upcoming tasks. Check eLearning for new ones.'):T('Tiada item.','Nothing here.')}</div>`;
  document.getElementById('updated').textContent=SYNCED?T(`Auto-sync dengan kalendar eLearning: ${fmt(new Date(SYNCED))}. Tanda siap disimpan dalam browser anda.`,`Auto-synced with the eLearning calendar: ${fmt(new Date(SYNCED))}. Done marks are saved in your browser.`):T(`Disalin dari eLearning pada ${J.updated}. Tanda siap disimpan dalam browser anda.`,`Copied from eLearning on ${J.updated}. Done marks are saved in your browser.`);
  document.getElementById('upd2').textContent=J.updated;
@@ -334,10 +335,10 @@ function alerts(now,all){const A=[];
  for(const x of all)if(x.type!=='exam'&&x.st==='pending'&&(!x.d||x.d<now))A.push({x,u:false,t:T('Belum hantar','Pending')});
  return A}
 function notif(now,all){const A=alerts(now,all),c=document.getElementById('ncount');c.hidden=!A.length;c.textContent=A.length;
- document.getElementById('nlist').innerHTML=A.length?A.map(({x,u,t})=>{const r=rel(x,now);return `<a class="ni ${u?'urgent':''}" href="#${x.type==='exam'?'exam':'tugasan'}"><b class="tag">${t}</b><span><b>${esc(x.s)}</b> · ${esc(x.title)}<br><span class="muted">${r.t}</span></span></a>`}).join(''):`<p class="muted small" style="margin:0">${T('Tiada notifikasi.','No notifications.')}</p>`;
+ document.getElementById('nlist').innerHTML=A.length?A.map(({x,u,t})=>{const r=rel(x,now);return `<a class="ni ${u?'urgent':''}" href="#${x.type==='exam'?'exam':'tugasan'}"><b class="tag">${t}</b><span><b>${esc(CS(x.s))}</b> · ${esc(x.title)}<br><span class="muted">${r.t}</span></span></a>`}).join(''):`<p class="muted small" style="margin:0">${T('Tiada notifikasi.','No notifications.')}</p>`;
  // browser notifications, once per item per stage
  try{if('Notification' in window&&Notification.permission==='granted'){const seen=jget('jbt-seen',{});
-  for(const {x,u} of A){if(!x.d||x.d<now)continue;const stage=u?'u':'w';const k=x.id+stage;if(seen[k])continue;seen[k]=1;new Notification(`${x.s}: ${x.title}`,{body:`${fmt(x.d)} · ${rel(x,now).t}`,tag:k})}
+  for(const {x,u} of A){if(!x.d||x.d<now)continue;const stage=u?'u':'w';const k=x.id+stage;if(seen[k])continue;seen[k]=1;new Notification(`${CS(x.s)}: ${x.title}`,{body:`${fmt(x.d)} · ${rel(x,now).t}`,tag:k})}
   store.set('jbt-seen',JSON.stringify(seen))}}catch(e){}}
 const pb=document.getElementById('push');
 function pushUI(){if(!('Notification' in window)){pb.hidden=true;document.getElementById('push-note').innerHTML=T('Browser ini tidak menyokong notifikasi.','This browser does not support notifications.');return}
@@ -356,7 +357,7 @@ function drawCal(all){const now=MY(new Date());if(calY===undefined){calY=now.get
   h+=`<button class="day ${d.getUTCMonth()!==calM?'out':''} ${k===todayK?'today':''} ${k===selDay?'sel':''}" data-k="${k}" aria-label="${d.getUTCDate()} ${MONL()[d.getUTCMonth()]}: ${ev.length} item"><span class="n">${d.getUTCDate()}</span>${ev.slice(0,3).map(x=>`<span class="ev ${x.type==='exam'?'exam':x.st==='pending'?'pend':''}">${esc(x.s.slice(0,4))} ${esc(x.title)}</span>`).join('')}${ev.length>3?`<span class="small muted">+${ev.length-3}</span>`:''}</button>`}
  const c=document.getElementById('cal');c.innerHTML=h;c.querySelectorAll('.day').forEach(b=>b.onclick=()=>{selDay=b.dataset.k;drawCal(items())});
  const sel=selDay&&by[selDay]||[];const dl=document.getElementById('dayl');
- if(selDay){const [y,m,d]=selDay.split('-').map(Number);dl.innerHTML=`<h4 style="margin-bottom:8px">${d} ${MONL()[m]} ${y}</h4>`+(sel.length?sel.map(x=>`<div class="it ${x.type==='exam'?'exam':''} ${x.st==='done'?'done':''}" style="margin-bottom:6px"><div class="d"><b>${MY(x.d).getUTCHours()%12||12}</b><span>${MY(x.d).getUTCHours()<12?'am':'pm'}</span></div><div><h4>${esc(x.title)}</h4><div class="meta">${esc(x.s)} · ${TYPE(x.type)}${x.venue?' · '+esc(x.venue):''}</div></div></div>`).join(''):`<p class="muted">${T('Tiada item pada hari ini.','Nothing on this day.')}</p>`)}else dl.innerHTML=''}
+ if(selDay){const [y,m,d]=selDay.split('-').map(Number);dl.innerHTML=`<h4 style="margin-bottom:8px">${d} ${MONL()[m]} ${y}</h4>`+(sel.length?sel.map(x=>`<div class="it ${x.type==='exam'?'exam':''} ${x.st==='done'?'done':''}" style="margin-bottom:6px"><div class="d"><b>${MY(x.d).getUTCHours()%12||12}</b><span>${MY(x.d).getUTCHours()<12?'am':'pm'}</span></div><div><h4>${esc(x.title)}</h4><div class="meta">${esc(CS(x.s))} · ${TYPE(x.type)}${x.venue?' · '+esc(x.venue):''}</div></div></div>`).join(''):`<p class="muted">${T('Tiada item pada hari ini.','Nothing on this day.')}</p>`)}else dl.innerHTML=''}
 document.getElementById('cprev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}drawCal(items())};
 document.getElementById('cnext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}drawCal(items())};
 document.getElementById('ctoday').onclick=()=>{calY=undefined;selDay=null;drawCal(items())};
@@ -423,12 +424,12 @@ function answer(v){const lo=v.toLowerCase(),now=new Date(),all=items();
  const sc=bsub||detectSub(lo);
  if(/(bila|when|tarikh|date|countdown|berapa hari).*(exam|test|ujian|peperiksaan|kuiz|quiz)|^(exam|test)\b|next exam|exam seterusnya/.test(lo)){
   const ex=all.filter(x=>x.type==='exam'&&x.d&&x.e>=now&&(!sc||x.s===sc)).sort((a,b)=>a.d-b.d);
-  return ex.length?`<h5>${T('Exam akan datang','Upcoming exams')}</h5>`+ex.map(x=>`<p><span class="tg">${esc(x.s)}</span><b>${esc(x.title)}</b><br>${fmt(x.d)}${x.venue?'<br>'+esc(x.venue):''}${x.scope?'<br>'+T('Skop: ','Scope: ')+esc(x.scope):''}<br><b>${rel(x,now).t}</b></p>`).join(''):`<p>${T('Tiada exam akan datang dalam senarai','No upcoming exams listed')}${sc?' ('+sc+')':''}.</p>`}
+  return ex.length?`<h5>${T('Exam akan datang','Upcoming exams')}</h5>`+ex.map(x=>`<p><span class="tg">${esc(CS(x.s))}</span><b>${esc(x.title)}</b><br>${fmt(x.d)}${x.venue?'<br>'+esc(x.venue):''}${x.scope?'<br>'+T('Skop: ','Scope: ')+esc(x.scope):''}<br><b>${rel(x,now).t}</b></p>`).join(''):`<p>${T('Tiada exam akan datang dalam senarai','No upcoming exams listed')}${sc?' ('+sc+')':''}.</p>`}
  if(/(tugasan|assignment|due|deadline|hantar|submit|lab exercise|tutorial upload)/.test(lo)){
   const L=all.filter(x=>x.type!=='exam'&&(!sc||x.s===sc));const up=L.filter(x=>x.d&&x.d>=now&&x.st!=='done').sort((a,b)=>a.d-b.d),pe=L.filter(x=>x.st==='pending'&&(!x.d||x.d<now));
-  return `<h5>${T('Tugasan','Tasks')}${sc?' · '+sc:''}</h5><p><b>${T('Akan datang','Upcoming')}:</b> ${up.length?'':T('tiada','none')}</p>${up.map(x=>`<p><span class="tg">${esc(x.s)}</span>${esc(x.title)} · ${rel(x,now).t}</p>`).join('')}<p><b>${T('Belum hantar','Not submitted')}:</b> ${pe.length?'':T('tiada','none')}</p>${pe.map(x=>`<p><span class="tg">${esc(x.s)}</span>${esc(x.title)}${x.d?' · '+rel(x,now).t:''}</p>`).join('')}<p class="small">${T('Data disalin dari eLearning pada ','Copied from eLearning on ')}${J.updated}. ${T('Semak eLearning untuk tugasan baru.','Check eLearning for new tasks.')}</p>`}
+  return `<h5>${T('Tugasan','Tasks')}${sc?' · '+sc:''}</h5><p><b>${T('Akan datang','Upcoming')}:</b> ${up.length?'':T('tiada','none')}</p>${up.map(x=>`<p><span class="tg">${esc(CS(x.s))}</span>${esc(x.title)} · ${rel(x,now).t}</p>`).join('')}<p><b>${T('Belum hantar','Not submitted')}:</b> ${pe.length?'':T('tiada','none')}</p>${pe.map(x=>`<p><span class="tg">${esc(CS(x.s))}</span>${esc(x.title)}${x.d?' · '+rel(x,now).t:''}</p>`).join('')}<p class="small">${T('Data disalin dari eLearning pada ','Copied from eLearning on ')}${J.updated}. ${T('Semak eLearning untuk tugasan baru.','Check eLearning for new tasks.')}</p>`}
  if(/(senarai|list|apa).*(subjek|subject|course|kursus)|^(subjek|subjects)$/.test(lo))
-  return `<h5>${T('Subjek semester ini','This semester\'s subjects')}</h5>`+J.subjects.map(s=>`<p><span class="tg">${s.code}</span>${esc(lang==='en'?s.en:s.ms)}${s.notes?` · <a href="${s.notes}">${T('nota','notes')}</a>`:''}</p>`).join('');
+  return `<h5>${T('Subjek semester ini','This semester\'s subjects')}</h5>`+J.subjects.map(s=>`<p><span class="tg">${s.code}-${s.sec}</span>${esc(lang==='en'?s.en:s.ms)}${s.notes?` · <a href="${s.notes}">${T('nota','notes')}</a>`:''}</p>`).join('');
  // knowledge search
  const w=norm(v).split(/\s+/).filter(x=>x.length>1&&!STOP.has(x)&&!J.subjects.some(s=>s.code.toLowerCase()===x));if(!w.length)return null;
  const res=KB.filter(k=>!sc||k.s===sc).map(k=>{const t=norm(k.t),x=norm(k.x);let s=0,hit=0;for(const ww of w){const c=x.split(ww).length-1;const ti=t.includes(ww);if(c||ti)hit++;s+=Math.min(c,4)+(ti?12:0)}s*=hit/w.length;if(/kamus/i.test(k.t)&&norm(k.t).includes(w.join(' ')))s+=10;return{k,s}}).filter(r=>r.s>1).sort((a,b)=>b.s-a.s).slice(0,3);
