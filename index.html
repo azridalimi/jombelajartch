@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="ms" data-lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jombelajartch · Hab revision semua subjek</title>
+<meta name="description" content="jombelajartch: hab revision untuk semua subjek, dengan kalendar, notifikasi tugasan, kiraan detik exam dan bot pembantu belajar.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='13' height='13' rx='4' fill='%232457C5'/%3E%3Crect x='17' y='2' width='13' height='13' rx='4' fill='%2316181D'/%3E%3Crect x='2' y='17' width='13' height='13' rx='4' fill='%2316181D'/%3E%3Crect x='17' y='17' width='13' height='13' rx='4' fill='%232457C5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&amp;display=swap" rel="stylesheet">
+<style>
+/* VOICE: tenang, teratur, seperti rakan sekelas yang ingatkan tarikh penting
+   IDEA: meja belajar digital: subjek, jadual dan peringatan dalam satu tempat
+   COLOUR/TYPE: dakwat #16181D + biru #2457C5 atas putih, Lexend (sama keluarga dengan jomstudytch)
+   LAYOUT: header melekat, hero dengan exam seterusnya, grid subjek, tugasan, kalendar */
+:root{color-scheme:light;--ink:#16181D;--ac:#2457C5;--ac2:#E8EEFB;--line:#16181D1c;--bg:#F5F6F8;--fs:1}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:90px;font-size:calc(16px*var(--fs))}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 1rem/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
+b,strong{font-weight:700}
+h1,h2,h3,h4{line-height:1.15;margin:0;font-weight:700;text-wrap:balance}
+a{color:var(--ac)}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+html[data-lang=ms] .en,html[data-lang=en] .ms{display:none!important}
+.muted{color:#16181Dab}.small{font-size:.85rem}
+/* header */
+header.top{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:saturate(1.4) blur(10px);border-bottom:1px solid var(--line)}
+.bar{max-width:1180px;margin:0 auto;padding:10px max(3vw,14px);display:flex;align-items:center;gap:14px;position:relative}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);flex:none}
+.brand svg{width:32px;height:32px}
+.wm{font-weight:700;font-size:22px;letter-spacing:-.6px;line-height:1}
+.wm i{font-style:normal;color:var(--ac)}
+.wm small{display:block;font-size:10px;font-weight:400;letter-spacing:.2px;color:#16181D99;margin-top:3px}
+nav.nv{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;flex:1;justify-content:center}
+nav.nv a{flex:none;text-decoration:none;color:var(--ink);font-size:14px;padding:0 14px;min-height:40px;display:flex;align-items:center;border-radius:999px}
+nav.nv a:hover{background:var(--ac2)}
+nav.nv a.on{background:var(--ink);color:#fff}
+.tools{display:flex;align-items:center;gap:8px;flex:none}
+.ib{position:relative;min-height:40px;min-width:40px;padding:0 12px;border:1px solid var(--line);background:#fff;border-radius:999px;cursor:pointer;font-weight:600;font-size:14px}
+.ib:hover{border-color:var(--ac);color:var(--ac)}
+.ib .dot{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;border-radius:999px;background:var(--ac);color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;padding:0 5px}
+.panel{position:absolute;right:max(3vw,14px);top:60px;background:#fff;border:1px solid var(--line);border-radius:18px;box-shadow:0 16px 40px #16181D22;padding:16px;width:min(360px,calc(100vw - 24px));display:none;z-index:25}
+.panel.open{display:block}
+.panel h4{font-size:14px;font-weight:600;margin:0 0 8px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;background:#fff;margin-bottom:12px}
+.seg button{border:0;background:transparent;min-height:36px;min-width:40px;padding:0 12px;border-radius:999px;cursor:pointer;font-size:14px;font-weight:600}
+.seg button.on{background:var(--ink);color:#fff}
+.nlist{display:flex;flex-direction:column;gap:8px;max-height:min(60vh,420px);overflow:auto;margin:0 0 12px}
+.ni{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;background:var(--bg);text-decoration:none;color:var(--ink);font-size:14px;line-height:1.4}
+.ni b.tag{flex:none;font-size:11px;padding:2px 8px;border-radius:999px;background:var(--ink);color:#fff}
+.ni.urgent b.tag{background:var(--ac)}
+/* layout */
+main{max-width:1100px;margin:0 auto;padding:20px max(3vw,12px) 100px;display:flex;flex-direction:column;gap:22px}
+.card{background:#fff;border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,30px)}
+.sh{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:24px 4px 0}
+.sh h2{font-size:clamp(26px,3.4vw,36px)}
+.sh p{margin:4px 0 0}
+.badge{display:inline-block;font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--ac2);color:var(--ac)}
+.badge.dark{background:var(--ink);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;background:var(--ac);color:#fff;border:1px solid var(--ac);text-decoration:none;font-weight:600;font-size:15px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ac)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+/* hero */
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:20px}
+.hero-t{background:var(--ink);color:#fff;border-radius:24px;padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;gap:14px;justify-content:center}
+.hero-t h1{font-size:clamp(30px,4.4vw,46px)}
+.hero-t p{margin:0;color:#ffffffcc}
+.hero-t .btn.ghost{color:#fff;border-color:#ffffff66}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:6px}
+.stats div{background:#ffffff14;border-radius:14px;padding:12px}
+.stats b{display:block;font-size:26px;line-height:1.1}
+.stats span{font-size:13px;color:#ffffffb3}
+.next{border:2px solid var(--ac);display:flex;flex-direction:column;gap:10px}
+.next h3{font-size:clamp(22px,2.6vw,28px)}
+.next dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px;margin:0}
+.next dt{color:#16181Dab}.next dd{margin:0;font-weight:600}
+.cd{display:flex;gap:8px}
+.cd div{flex:1;background:var(--ink);color:#fff;border-radius:14px;padding:10px 4px;text-align:center}
+.cd b{display:block;font-size:28px;line-height:1;font-variant-numeric:tabular-nums}
+.cd small{font-size:11px;color:#ffffffb3}
+/* subjects */
+.subs{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
+.sub{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.sub .code{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:600;letter-spacing:.5px;color:var(--ac)}
+.sub h3{font-size:19px}
+.sub .nx{font-size:14px;background:var(--bg);border-radius:12px;padding:8px 12px;margin-top:auto}
+.sub .btns{margin-top:4px}
+.sub.nonote .code{color:#16181D99}
+/* items */
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;min-height:40px;padding:0 14px;font-size:14px;cursor:pointer}
+.tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.filt{font:inherit;font-size:15px;min-height:40px;border:1px solid var(--line);border-radius:999px;padding:0 12px;background:#fff}
+.list{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.it{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.it .d{width:64px;text-align:center;border-radius:12px;background:var(--bg);padding:6px 0;line-height:1.1}
+.it .d b{display:block;font-size:22px}.it .d span{font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.it.exam .d{background:var(--ink);color:#fff}
+.it h4{font-size:16px;font-weight:600}
+.it .meta{font-size:13px;color:#16181Dab}
+.rel{font-size:13px;font-weight:600;white-space:nowrap;text-align:right}
+.rel.soon{color:var(--ac)}
+.rel.late{color:var(--ink);text-decoration:underline}
+.it .acts{display:flex;gap:6px;justify-content:flex-end;margin-top:6px}
+.chk{border:1px solid var(--line);background:#fff;border-radius:999px;min-height:34px;padding:0 12px;font-size:13px;cursor:pointer}
+.chk.on{background:var(--ac2);border-color:var(--ac);color:var(--ac)}
+.it.done{opacity:.6}.it.done h4{text-decoration:line-through}
+.empty{padding:20px;text-align:center;color:#16181Dab;background:#fff;border:1px dashed var(--line);border-radius:16px}
+details.add{margin-top:14px;background:#fff;border:1px solid var(--line);border-radius:16px}
+details.add summary{cursor:pointer;list-style:none;padding:14px 18px;font-weight:600;color:var(--ac);min-height:44px}
+details.add summary::-webkit-details-marker{display:none}
+.form{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;padding:0 18px 18px}
+.form label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600}
+.form input,.form select{font:inherit;font-size:16px;font-weight:300;min-height:44px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:#fff}
+/* exams */
+.exams{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.ex{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.ex.live{border:2px solid var(--ink)}
+/* calendar */
+.calh{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.calh h3{font-size:22px;flex:1}
+.calh button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:18px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal .wd{font-size:12px;font-weight:600;text-align:center;color:#16181D99;padding:4px 0}
+.cal button.day{min-height:78px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:6px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:3px;overflow:hidden}
+.cal button.day.out{opacity:.35}
+.cal button.day.today{border:2px solid var(--ac)}
+.cal button.day.sel{background:var(--ac2)}
+.cal .n{font-size:13px;font-weight:600}
+.cal .ev{font-size:11px;line-height:1.25;border-radius:6px;padding:2px 5px;background:var(--bg);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal .ev.exam{background:var(--ink);color:#fff}
+.cal .ev.pend{background:var(--ac);color:#fff}
+.dayl{margin-top:14px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;margin-top:10px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+/* bot */
+#bot-b{position:fixed;right:16px;bottom:16px;z-index:30;height:56px;padding:0 20px 0 14px;border:0;border-radius:999px;background:var(--ac);color:#fff;font:600 15px Lexend,sans-serif;display:flex;align-items:center;gap:10px;cursor:pointer;box-shadow:0 10px 30px #2457C555}
+#bot-b svg{width:28px;height:28px}
+#bot-b[aria-expanded=true]{display:none}
+#bot{position:fixed;right:16px;bottom:16px;z-index:31;width:min(420px,calc(100vw - 24px));height:min(640px,calc(100dvh - 32px));background:#fff;border:1px solid var(--line);border-radius:22px;box-shadow:0 24px 60px #16181D33;display:none;flex-direction:column;overflow:hidden;font-size:15px}
+#bot.open{display:flex}
+.bot-h{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--ink);color:#fff}
+.bot-h b{font-size:16px}.bot-h small{display:block;font-size:12px;color:#ffffffaa;font-weight:300}
+.bot-h button{margin-left:auto;width:40px;height:40px;border-radius:50%;border:0;background:#ffffff1a;color:#fff;font-size:20px;cursor:pointer}
+.bot-sub{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:10px 16px;border-bottom:1px solid var(--line);flex:none}
+.bot-sub button,.bot-sug button{flex:none;white-space:nowrap;border:1px solid var(--line);background:#fff;border-radius:999px;min-height:34px;padding:0 12px;font:400 13px Lexend,sans-serif;cursor:pointer;color:var(--ink)}
+.bot-sub button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#bot-log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;overscroll-behavior:contain}
+.msg{max-width:92%;padding:10px 14px;border-radius:16px;line-height:1.55;overflow-wrap:anywhere}
+.msg.me{align-self:flex-end;background:var(--ac);color:#fff;border-bottom-right-radius:4px}
+.msg.ai{align-self:flex-start;background:var(--bg);border-bottom-left-radius:4px}
+.msg.ai h5{margin:0 0 4px;font-size:15px;color:var(--ac)}
+.msg.ai p{margin:0 0 6px}.msg.ai p:last-child{margin:0}
+.msg.ai .hit{border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.msg.ai .tg{display:inline-block;font-size:11px;font-weight:600;padding:1px 8px;border-radius:999px;background:var(--ink);color:#fff;margin-right:6px}
+.msg.ai a.go{display:inline-flex;align-items:center;min-height:34px;margin-top:4px;padding:0 12px;border-radius:999px;border:1px solid var(--ac);color:var(--ac);background:#fff;font-size:13px;font-weight:600;text-decoration:none}
+.bot-sug{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:0 16px 10px;flex:none}
+#bot-f{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+#bot-q{flex:1;font:16px Lexend,sans-serif;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:14px}
+#bot-f button{width:46px;height:46px;border-radius:14px;border:0;background:var(--ac);color:#fff;font-size:18px;cursor:pointer}
+footer{text-align:center;font-size:13px;padding:24px 16px 90px;color:#16181Dab}
+@media(max-width:900px){.hero{grid-template-columns:1fr}}
+@media(max-width:720px){
+ .bar{flex-wrap:wrap;gap:8px}
+ nav.nv{order:3;flex-basis:100%;justify-content:flex-start}
+ .tools{margin-left:auto}
+ html{scroll-padding-top:130px}
+ .wm small{display:none}
+ .it{grid-template-columns:auto 1fr}
+ .it .rt{grid-column:1/-1}
+ .rel{text-align:left}.it .acts{justify-content:flex-start}
+ .cal button.day{min-height:52px;padding:4px}
+ .cal .ev{font-size:0;height:6px;padding:0}
+ #bot{right:0;bottom:0;width:100vw;height:88dvh;border-radius:22px 22px 0 0}
+ #bot-b span{display:none}#bot-b{padding:0 14px}
+}
+</style>
+</head>
+<body>
+<header class="top">
+<div class="bar">
+<a class="brand" href="#utama" aria-label="jombelajartch"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="13" height="13" rx="4" fill="#2457C5"/><rect x="17" y="2" width="13" height="13" rx="4" fill="#16181D"/><rect x="2" y="17" width="13" height="13" rx="4" fill="#16181D"/><rect x="17" y="17" width="13" height="13" rx="4" fill="#2457C5"/></svg><span class="wm">jombelajar<i>tch</i><small>UTM · 2026/2027 Sem 1</small></span></a>
+<nav class="nv" aria-label="Menu">
+<a href="#utama"><span class="ms">Utama</span><span class="en">Home</span></a>
+<a href="#subjek"><span class="ms">Subjek</span><span class="en">Subjects</span></a>
+<a href="#exam">Exam</a>
+<a href="#tugasan"><span class="ms">Tugasan</span><span class="en">Tasks</span></a>
+<a href="#kalendar"><span class="ms">Kalendar</span><span class="en">Calendar</span></a>
+</nav>
+<div class="tools">
+<button class="ib" id="nb" aria-expanded="false" aria-controls="np" aria-label="Notifikasi / Notifications">🔔<span class="dot" id="ncount" hidden></span></button>
+<button class="ib" id="lang-q">EN</button>
+<button class="ib" id="set-b" aria-expanded="false" aria-controls="set-p" aria-label="Tetapan / Settings">Aa</button>
+</div>
+<div class="panel" id="np" role="dialog" aria-label="Notifications">
+<h4><span class="ms">Notifikasi</span><span class="en">Notifications</span></h4>
+<div class="nlist" id="nlist"></div>
+<button class="btn sm" id="push"><span class="ms">Hidupkan notifikasi browser</span><span class="en">Turn on browser notifications</span></button>
+<p class="muted small" style="margin:8px 0 0" id="push-note"><span class="ms">Notifikasi muncul bila web ini dibuka dalam browser.</span><span class="en">Notifications appear while this site is open in your browser.</span></p>
+</div>
+<div class="panel" id="set-p" role="dialog" aria-label="Settings">
+<h4><span class="ms">Bahasa</span><span class="en">Language</span></h4>
+<div class="seg" id="lang-s"><button data-l="ms">Bahasa Melayu</button><button data-l="en">English</button></div>
+<h4><span class="ms">Saiz teks</span><span class="en">Text size</span></h4>
+<div class="seg" id="fs-s"><button data-f="0.9">A−</button><button data-f="1">A</button><button data-f="1.15">A+</button><button data-f="1.3">A++</button></div>
+</div>
+</div>
+</header>
+
+<main>
+<section class="hero" id="utama">
+<div class="hero-t">
+<span class="badge" style="align-self:flex-start">UTM · 2026/2027 Sem 1</span>
+<h1><span class="ms">Semua subjek, satu meja belajar</span><span class="en">Every subject, one study desk</span></h1>
+<p><span class="ms">Pilih subjek untuk revision, semak tarikh tugasan, dan kira detik ke exam seterusnya.</span><span class="en">Pick a subject to revise, check task deadlines, and count down to the next exam.</span></p>
+<div class="stats" id="stats"></div>
+<div class="btns"><a class="btn" href="#subjek"><span class="ms">Pilih subjek</span><span class="en">Choose a subject</span></a><a class="btn ghost" href="#kalendar"><span class="ms">Lihat kalendar</span><span class="en">View calendar</span></a></div>
+</div>
+<div class="card next" id="next"></div>
+</section>
+
+<div class="sh" id="subjek"><div><span class="badge dark" id="subcount"></span><h2><span class="ms">Pilih subjek untuk revision</span><span class="en">Choose a subject to revise</span></h2></div></div>
+<div class="subs" id="subs"></div>
+
+<div class="sh" id="exam"><div><h2><span class="ms">Kiraan detik exam</span><span class="en">Exam countdown</span></h2><p class="muted"><span class="ms">Test, kuiz dan peperiksaan akan datang.</span><span class="en">Upcoming tests, quizzes and exams.</span></p></div><a class="btn sm ghost" id="ics-all" download="jombelajartch.ics"><span class="ms">Simpan semua ke kalendar</span><span class="en">Save all to calendar</span></a></div>
+<div class="exams" id="exams"></div>
+
+<div class="sh" id="tugasan"><div><h2><span class="ms">Tugasan &amp; notifikasi</span><span class="en">Tasks &amp; notifications</span></h2><p class="muted small" id="updated"></p></div>
+<div class="tabs" id="tabs"><button data-t="up" class="on"><span class="ms">Akan datang</span><span class="en">Upcoming</span></button><button data-t="pend"><span class="ms">Belum hantar</span><span class="en">Not submitted</span></button><button data-t="done"><span class="ms">Selesai</span><span class="en">Done</span></button><button data-t="all"><span class="ms">Semua</span><span class="en">All</span></button>
+<select class="filt" id="sf" aria-label="Subjek"></select></div></div>
+<div class="list" id="list"></div>
+<details class="add"><summary>+ <span class="ms">Tambah tugasan atau exam sendiri</span><span class="en">Add your own task or exam</span></summary>
+<form class="form" id="addf">
+<label><span class="ms">Subjek</span><span class="en">Subject</span><select id="af-s"></select></label>
+<label><span class="ms">Jenis</span><span class="en">Type</span><select id="af-t"><option value="assign">Assignment</option><option value="quiz">Quiz</option><option value="exam">Test / Exam</option></select></label>
+<label><span class="ms">Tajuk</span><span class="en">Title</span><input id="af-n" required maxlength="120"></label>
+<label><span class="ms">Tarikh &amp; masa</span><span class="en">Date &amp; time</span><input id="af-d" type="datetime-local" required></label>
+<label><span class="ms">Tempat (pilihan)</span><span class="en">Venue (optional)</span><input id="af-v" maxlength="80"></label>
+<label style="justify-content:flex-end"><button class="btn" type="submit"><span class="ms">Simpan</span><span class="en">Save</span></button></label>
+<p class="muted small" style="grid-column:1/-1;margin:0"><span class="ms">Disimpan dalam browser anda sahaja.</span><span class="en">Saved in your browser only.</span></p>
+</form></details>
+
+<div class="sh" id="kalendar"><div><h2><span class="ms">Kalendar</span><span class="en">Calendar</span></h2></div></div>
+<div class="card">
+<div class="calh"><button id="cprev" aria-label="Bulan lepas / Previous month">‹</button><h3 id="ctitle"></h3><button id="ctoday" class="chk" style="width:auto;height:40px;border-radius:999px"><span class="ms">Hari ini</span><span class="en">Today</span></button><button id="cnext" aria-label="Bulan depan / Next month">›</button></div>
+<div class="cal" id="cal"></div>
+<div class="legend"><span><i style="background:var(--ink)"></i>Exam / test</span><span><i style="background:var(--ac)"></i><span class="ms">Belum hantar</span><span class="en">Not submitted</span></span><span><i style="background:var(--bg);border:1px solid var(--line)"></i><span class="ms">Selesai</span><span class="en">Done</span></span></div>
+<div class="dayl" id="dayl"></div>
+</div>
+</main>
+<footer><b>jombelajartch</b> · <span class="ms">oleh Muhammad Azri. Senarai tugasan disalin dari eLearning UTM pada</span><span class="en">by Muhammad Azri. Task list copied from eLearning UTM on</span> <span id="upd2"></span>. <span class="ms">Sentiasa semak eLearning untuk tarikh rasmi.</span><span class="en">Always check eLearning for official dates.</span></footer>
+
+<button id="bot-b" aria-expanded="false" aria-controls="bot"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="19" rx="7" fill="#fff"/><path d="M10 24l-3 5 8-5z" fill="#fff"/><circle cx="12" cy="14.5" r="2.2" fill="#2457C5"/><circle cx="20" cy="14.5" r="2.2" fill="#2457C5"/></svg><span><span class="ms">Tanya bot</span><span class="en">Ask the bot</span></span></button>
+<section id="bot" role="dialog" aria-label="jombelajartch bot">
+<div class="bot-h"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect x="2" y="2" width="13" height="13" rx="4" fill="#fff"/><rect x="17" y="2" width="13" height="13" rx="4" fill="#2457C5"/><rect x="2" y="17" width="13" height="13" rx="4" fill="#2457C5"/><rect x="17" y="17" width="13" height="13" rx="4" fill="#fff"/></svg><div><b>jombelajartch bot</b><small><span class="ms">Tanya tentang subjek, tugasan dan exam</span><span class="en">Ask about subjects, tasks and exams</span></small></div><button id="bot-x" aria-label="Tutup / Close">×</button></div>
+<div class="bot-sub" id="bot-sub"></div>
+<div id="bot-log" aria-live="polite"></div>
+<div class="bot-sug" id="bot-sug"></div>
+<form id="bot-f"><input id="bot-q" autocomplete="off" placeholder="Tanya apa-apa… / Ask anything…" aria-label="Question"><button aria-label="Hantar / Send">➤</button></form>
+</section>
+
+<script src="data/jadual.js"></script>
+<script>
+{
+const J=window.JADUAL,root=document.documentElement;
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const jget=(k,d)=>{try{return JSON.parse(store.get(k))??d}catch(e){return d}};
+let lang=store.get('jbt-lang')||'ms';
+const T=(ms,en)=>lang==='en'?en:ms;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SUB=Object.fromEntries(J.subjects.map(s=>[s.code,s]));
+const subName=c=>SUB[c]?(lang==='en'?SUB[c].en:SUB[c].ms):c;
+const TYPE=t=>({exam:'Test / Exam',assign:'Assignment',quiz:'Quiz'})[t]||t;
+const MON=()=>lang==='en'?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']:['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'];
+const MONL=()=>lang==='en'?['January','February','March','April','May','June','July','August','September','October','November','December']:['Januari','Februari','Mac','April','Mei','Jun','Julai','Ogos','September','Oktober','November','Disember'];
+const DAY=()=>lang==='en'?['Sun','Mon','Tue','Wed','Thu','Fri','Sat']:['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'];
+/* all times shown in Malaysia time */
+const MY=d=>new Date(d.getTime()+8*3600e3);
+const fmt=d=>{const m=MY(d);let h=m.getUTCHours(),mi=m.getUTCMinutes();const ap=h<12?T('pagi','am'):T('ptg','pm');const h12=h%12||12;return `${DAY()[m.getUTCDay()]}, ${m.getUTCDate()} ${MON()[m.getUTCMonth()]} ${m.getUTCFullYear()} · ${h12}:${String(mi).padStart(2,'0')} ${ap}`};
+const dkey=d=>{const m=MY(d);return `${m.getUTCFullYear()}-${m.getUTCMonth()}-${m.getUTCDate()}`};
+
+/* ---------- items: official + personal + local done marks ---------- */
+let mine=jget('jbt-mine',[]),marks=jget('jbt-marks',{});
+function items(){return [...J.items,...mine.map(x=>({...x,mine:true}))].map(x=>{const d=x.start?new Date(x.start):null;const st=marks[x.id]||x.status;return{...x,d,e:x.end?new Date(x.end):d,st}})}
+function rel(x,now){if(!x.d)return{t:T('Tiada tarikh','No date'),c:x.st==='pending'?'late':''};const ms=x.d-now,abs=Math.abs(ms),dd=Math.floor(abs/864e5),hh=Math.floor(abs/36e5)%24,mm=Math.floor(abs/6e4)%60;
+ if(x.type==='exam'&&now>=x.d&&now<x.e)return{t:T('Sedang berlangsung','In progress'),c:'soon'};
+ const span=dd?T(`${dd} hari`,`${dd} day${dd>1?'s':''}`)+(dd<3&&hh?T(` ${hh} jam`,` ${hh}h`):''):(hh?T(`${hh} jam ${mm} min`,`${hh}h ${mm}m`):T(`${mm} minit`,`${mm} min`));
+ if(ms>0)return{t:T(`${span} lagi`,`in ${span}`),c:ms<3*864e5?'soon':''};
+ return{t:x.st==='done'?T(`${span} lepas`,`${span} ago`):T(`Lewat ${span}`,`${span} overdue`),c:x.st==='done'?'':'late'}}
+
+/* ---------- render ---------- */
+let tab='up',sf='',calY,calM,selDay=null;
+function render(){const now=new Date(),all=items();
+ const up=all.filter(x=>x.d&&x.e>=now&&x.st!=='done').sort((a,b)=>a.d-b.d);
+ const exams=all.filter(x=>x.type==='exam'&&x.d&&x.e>=now).sort((a,b)=>a.d-b.d);
+ const pend=all.filter(x=>x.st==='pending'&&x.type!=='exam'&&(!x.d||x.d<now));
+ const doneN=all.filter(x=>x.st==='done').length;
+ document.getElementById('stats').innerHTML=`<div><b>${exams.length}</b><span>${T('exam akan datang','upcoming exams')}</span></div><div><b>${up.filter(x=>x.type!=='exam').length}</b><span>${T('tugasan akan datang','upcoming tasks')}</span></div><div><b>${doneN}</b><span>${T('selesai','done')}</span></div>`;
+ // next exam card
+ const nx=exams[0],nc=document.getElementById('next');
+ if(nx){const live=now>=nx.d;const ms=Math.max(0,nx.d-now);const p=n=>String(n).padStart(2,'0');
+  nc.innerHTML=`<span class="badge dark" style="align-self:flex-start">${T('Exam seterusnya','Next exam')} · ${esc(nx.s)}</span><h3>${esc(nx.title)}</h3><p class="muted" style="margin:0">${esc(subName(nx.s))}</p>
+  <dl><dt>${T('Bila','When')}</dt><dd>${fmt(nx.d)}${nx.e&&nx.e>nx.d?' – '+fmt(nx.e).split('· ')[1]:''}</dd>${nx.venue?`<dt>${T('Tempat','Venue')}</dt><dd>${esc(nx.venue)}</dd>`:''}${nx.scope?`<dt>${T('Skop','Scope')}</dt><dd>${esc(nx.scope)}</dd>`:''}</dl>
+  <div class="cd">${live?`<div><b>${T('Sedang','Now')}</b><small>${T('Semoga berjaya!','Good luck!')}</small></div>`:[[Math.floor(ms/864e5),T('hari','days')],[Math.floor(ms/36e5)%24,T('jam','hours')],[Math.floor(ms/6e4)%60,T('minit','mins')],[Math.floor(ms/1e3)%60,T('saat','secs')]].map(([v,l])=>`<div><b>${p(v)}</b><small>${l}</small></div>`).join('')}</div>
+  <div class="btns">${SUB[nx.s]&&SUB[nx.s].notes?`<a class="btn sm" href="${SUB[nx.s].notes}">${T('Revision sekarang','Revise now')}</a>`:''}<a class="btn sm ghost" href="#exam">${T('Semua exam','All exams')}</a></div>`}
+ else nc.innerHTML=`<span class="badge">${T('Exam','Exams')}</span><h3>${T('Tiada exam dalam senarai','No exams listed')}</h3><p class="muted">${T('Tambah tarikh exam dalam bahagian Tugasan.','Add an exam date in the Tasks section.')}</p>`;
+ // subjects
+ document.getElementById('subcount').textContent=`${J.subjects.length} ${T('subjek','subjects')}`;
+ document.getElementById('subs').innerHTML=J.subjects.map(s=>{const n=up.find(x=>x.s===s.code);const r=n?rel(n,now):null;
+  return `<article class="sub ${s.notes?'':'nonote'}"><div class="code"><span>${s.code} · ${T('Seksyen','Section')} ${s.sec}</span><span>${s.notes?T('Nota ✓','Notes ✓'):T('Tiada nota lagi','No notes yet')}</span></div><h3>${esc(lang==='en'?s.en:s.ms)}</h3><p class="muted small" style="margin:0">${esc(lang==='en'?s.ms:s.en)}</p>
+  <div class="nx">${n?`<b>${esc(n.title)}</b><br>${fmt(n.d)} · <span class="rel ${r.c}">${r.t}</span>`:T('Tiada tugasan akan datang.','No upcoming tasks.')}</div>
+  <div class="btns">${s.notes?`<a class="btn sm" href="${s.notes}">${T('Mula revision','Start revising')}</a>`:''}<a class="btn sm ghost" href="${J.elearning}course/view.php?id=${s.eid}" target="_blank" rel="noopener">eLearning ↗</a></div></article>`}).join('');
+ // exams
+ document.getElementById('exams').innerHTML=exams.length?exams.map(x=>{const r=rel(x,now);return `<div class="ex ${r.c==='soon'&&now>=x.d?'live':''}"><span class="badge dark" style="align-self:flex-start">${esc(x.s)}${x.mine?' · '+T('sendiri','mine'):''}</span><h3 style="font-size:20px">${esc(x.title)}</h3><p style="margin:0">${fmt(x.d)}${x.venue?'<br>'+esc(x.venue):''}${x.scope?'<br><span class="muted">'+esc(x.scope)+'</span>':''}</p><p class="rel ${r.c}" style="text-align:left;margin:0;font-size:18px">${r.t}</p></div>`}).join(''):`<div class="empty">${T('Tiada exam akan datang.','No upcoming exams.')}</div>`;
+ // list
+ let L=tab==='up'?up:tab==='pend'?pend:tab==='done'?all.filter(x=>x.st==='done').sort((a,b)=>(b.d||0)-(a.d||0)):all.slice().sort((a,b)=>(b.d||0)-(a.d||0));
+ if(sf)L=L.filter(x=>x.s===sf);
+ document.getElementById('list').innerHTML=L.length?L.map(x=>{const r=rel(x,now),m=x.d?MY(x.d):null;
+  return `<div class="it ${x.type==='exam'?'exam':''} ${x.st==='done'?'done':''}"><div class="d">${m?`<b>${m.getUTCDate()}</b><span>${MON()[m.getUTCMonth()]}</span>`:'<b>–</b><span>?</span>'}</div>
+  <div><h4>${esc(x.title)}</h4><div class="meta">${esc(x.s)} · ${TYPE(x.type)}${x.d?' · '+fmt(x.d):''}${x.venue?' · '+esc(x.venue):''}${x.mine?' · '+T('ditambah sendiri','added by you'):''}</div></div>
+  <div class="rt"><div class="rel ${r.c}">${x.st==='done'&&x.type!=='exam'?T('✓ Dihantar','✓ Submitted'):r.t}</div><div class="acts">${x.type!=='exam'?`<button class="chk ${x.st==='done'?'on':''}" data-done="${x.id}">${x.st==='done'?T('Tanda belum','Mark not done'):T('Tanda siap','Mark done')}</button>`:''}${x.mine?`<button class="chk" data-del="${x.id}">${T('Padam','Delete')}</button>`:''}</div></div></div>`}).join(''):`<div class="empty">${tab==='up'?T('Tiada tugasan akan datang. Semak eLearning untuk tugasan baru.','No upcoming tasks. Check eLearning for new ones.'):T('Tiada item.','Nothing here.')}</div>`;
+ document.getElementById('updated').textContent=T(`Disalin dari eLearning pada ${J.updated}. Tanda siap disimpan dalam browser anda.`,`Copied from eLearning on ${J.updated}. Done marks are saved in your browser.`);
+ document.getElementById('upd2').textContent=J.updated;
+ notif(now,all);drawCal(all);}
+
+/* ---------- notifications ---------- */
+function alerts(now,all){const A=[];
+ for(const x of all){if(!x.d||x.st==='done'&&x.type!=='exam')continue;const ms=x.d-now;
+  if(x.type==='exam'&&x.e>=now&&ms<14*864e5)A.push({x,u:ms<2*864e5,t:T('Exam','Exam')});
+  else if(x.type!=='exam'&&ms>0&&ms<7*864e5)A.push({x,u:ms<864e5,t:T('Due','Due')});}
+ for(const x of all)if(x.type!=='exam'&&x.st==='pending'&&(!x.d||x.d<now))A.push({x,u:false,t:T('Belum hantar','Pending')});
+ return A}
+function notif(now,all){const A=alerts(now,all),c=document.getElementById('ncount');c.hidden=!A.length;c.textContent=A.length;
+ document.getElementById('nlist').innerHTML=A.length?A.map(({x,u,t})=>{const r=rel(x,now);return `<a class="ni ${u?'urgent':''}" href="#${x.type==='exam'?'exam':'tugasan'}"><b class="tag">${t}</b><span><b>${esc(x.s)}</b> · ${esc(x.title)}<br><span class="muted">${r.t}</span></span></a>`}).join(''):`<p class="muted small" style="margin:0">${T('Tiada notifikasi.','No notifications.')}</p>`;
+ // browser notifications, once per item per stage
+ try{if('Notification' in window&&Notification.permission==='granted'){const seen=jget('jbt-seen',{});
+  for(const {x,u} of A){if(!x.d||x.d<now)continue;const stage=u?'u':'w';const k=x.id+stage;if(seen[k])continue;seen[k]=1;new Notification(`${x.s}: ${x.title}`,{body:`${fmt(x.d)} · ${rel(x,now).t}`,tag:k})}
+  store.set('jbt-seen',JSON.stringify(seen))}}catch(e){}}
+const pb=document.getElementById('push');
+function pushUI(){if(!('Notification' in window)){pb.hidden=true;document.getElementById('push-note').innerHTML=T('Browser ini tidak menyokong notifikasi.','This browser does not support notifications.');return}
+ if(Notification.permission==='granted'){pb.hidden=true;document.getElementById('push-note').innerHTML=T('✓ Notifikasi browser hidup. Ia muncul bila web ini dibuka.','✓ Browser notifications are on. They appear while this site is open.')}
+ else if(Notification.permission==='denied'){pb.hidden=true;document.getElementById('push-note').innerHTML=T('Notifikasi disekat. Benarkan dalam tetapan browser.','Notifications are blocked. Allow them in browser settings.')}}
+pb.onclick=async()=>{try{await Notification.requestPermission()}catch(e){}pushUI();render()};
+
+/* ---------- calendar ---------- */
+function drawCal(all){const now=MY(new Date());if(calY===undefined){calY=now.getUTCFullYear();calM=now.getUTCMonth()}
+ document.getElementById('ctitle').textContent=`${MONL()[calM]} ${calY}`;
+ const by={};for(const x of all)if(x.d){const k=dkey(x.d);(by[k]=by[k]||[]).push(x)}
+ const first=new Date(Date.UTC(calY,calM,1)),start=new Date(first-first.getUTCDay()*864e5);const todayK=`${now.getUTCFullYear()}-${now.getUTCMonth()}-${now.getUTCDate()}`;
+ let h=DAY().map(d=>`<div class="wd">${d}</div>`).join('');
+ for(let i=0;i<42;i++){const d=new Date(start.getTime()+i*864e5),k=`${d.getUTCFullYear()}-${d.getUTCMonth()}-${d.getUTCDate()}`,ev=by[k]||[];
+  if(i>=35&&d.getUTCMonth()!==calM)break;
+  h+=`<button class="day ${d.getUTCMonth()!==calM?'out':''} ${k===todayK?'today':''} ${k===selDay?'sel':''}" data-k="${k}" aria-label="${d.getUTCDate()} ${MONL()[d.getUTCMonth()]}: ${ev.length} item"><span class="n">${d.getUTCDate()}</span>${ev.slice(0,3).map(x=>`<span class="ev ${x.type==='exam'?'exam':x.st==='pending'?'pend':''}">${esc(x.s.slice(0,4))} ${esc(x.title)}</span>`).join('')}${ev.length>3?`<span class="small muted">+${ev.length-3}</span>`:''}</button>`}
+ const c=document.getElementById('cal');c.innerHTML=h;c.querySelectorAll('.day').forEach(b=>b.onclick=()=>{selDay=b.dataset.k;drawCal(items())});
+ const sel=selDay&&by[selDay]||[];const dl=document.getElementById('dayl');
+ if(selDay){const [y,m,d]=selDay.split('-').map(Number);dl.innerHTML=`<h4 style="margin-bottom:8px">${d} ${MONL()[m]} ${y}</h4>`+(sel.length?sel.map(x=>`<div class="it ${x.type==='exam'?'exam':''} ${x.st==='done'?'done':''}" style="margin-bottom:6px"><div class="d"><b>${MY(x.d).getUTCHours()%12||12}</b><span>${MY(x.d).getUTCHours()<12?'am':'pm'}</span></div><div><h4>${esc(x.title)}</h4><div class="meta">${esc(x.s)} · ${TYPE(x.type)}${x.venue?' · '+esc(x.venue):''}</div></div></div>`).join(''):`<p class="muted">${T('Tiada item pada hari ini.','Nothing on this day.')}</p>`)}else dl.innerHTML=''}
+document.getElementById('cprev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}drawCal(items())};
+document.getElementById('cnext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}drawCal(items())};
+document.getElementById('ctoday').onclick=()=>{calY=undefined;selDay=null;drawCal(items())};
+
+/* ---------- ics ---------- */
+function ics(){const z=d=>d.toISOString().replace(/[-:]/g,'').replace(/\.\d+/,'');const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//jombelajartch//EN'];
+ for(const x of items()){if(!x.d||x.e<new Date())continue;const e=x.type==='exam'?x.e:new Date(x.d.getTime()+30*6e4);
+  L.push('BEGIN:VEVENT',`UID:${x.id}@jombelajartch`,`DTSTAMP:${z(new Date())}`,`DTSTART:${z(x.d)}`,`DTEND:${z(e)}`,`SUMMARY:${x.s} ${x.title.replace(/[,;]/g,'\\$&')}`);if(x.venue)L.push(`LOCATION:${x.venue.replace(/[,;]/g,'\\$&')}`);
+  L.push('BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY',`DESCRIPTION:${x.s} esok`,'END:VALARM','BEGIN:VALARM','TRIGGER:-PT2H','ACTION:DISPLAY',`DESCRIPTION:${x.s} dalam 2 jam`,'END:VALARM','END:VEVENT')}
+ L.push('END:VCALENDAR');return 'data:text/calendar;charset=utf-8,'+encodeURIComponent(L.join('\r\n'))}
+document.getElementById('ics-all').addEventListener('click',e=>{e.currentTarget.href=ics()});
+
+/* ---------- list actions ---------- */
+document.getElementById('list').addEventListener('click',e=>{const d=e.target.closest('[data-done]'),x=e.target.closest('[data-del]');
+ if(d){const id=d.dataset.done,it=items().find(i=>i.id===id);marks[id]=it.st==='done'?'pending':'done';store.set('jbt-marks',JSON.stringify(marks));render()}
+ if(x){mine=mine.filter(i=>i.id!==x.dataset.del);store.set('jbt-mine',JSON.stringify(mine));render()}});
+document.getElementById('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;tab=b.dataset.t;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x===b));render()});
+document.getElementById('sf').onchange=e=>{sf=e.target.value;render()};
+document.getElementById('addf').onsubmit=e=>{e.preventDefault();const v=id=>document.getElementById(id).value.trim();const dt=v('af-d');if(!dt)return;
+ const start=new Date(dt+':00+08:00');const type=v('af-t');
+ mine.push({id:'mine-'+Date.now(),s:v('af-s'),type,title:v('af-n'),start:start.toISOString(),end:type==='exam'?new Date(start.getTime()+2*36e5).toISOString():null,venue:v('af-v')||null,status:'pending'});
+ store.set('jbt-mine',JSON.stringify(mine));e.target.reset();render()};
+function fillSelects(){document.getElementById('sf').innerHTML=`<option value="">${T('Semua subjek','All subjects')}</option>`+J.subjects.map(s=>`<option value="${s.code}" ${s.code===sf?'selected':''}>${s.code}</option>`).join('');
+ document.getElementById('af-s').innerHTML=J.subjects.map(s=>`<option value="${s.code}">${s.code} · ${esc(lang==='en'?s.en:s.ms)}</option>`).join('')+`<option value="Lain">${T('Lain-lain','Other')}</option>`}
+
+/* ---------- settings ---------- */
+function setLang(l){lang=l;root.dataset.lang=l;root.lang=l==='en'?'en':'ms';store.set('jbt-lang',l);document.getElementById('lang-q').textContent=l==='en'?'BM':'EN';
+ document.querySelectorAll('#lang-s button').forEach(b=>b.classList.toggle('on',b.dataset.l===l));fillSelects();pushUI();render();botLang()}
+function setFs(f){root.style.setProperty('--fs',f);store.set('jbt-fs',f);document.querySelectorAll('#fs-s button').forEach(b=>b.classList.toggle('on',b.dataset.f===String(f)))}
+document.getElementById('lang-q').onclick=()=>setLang(lang==='en'?'ms':'en');
+document.querySelectorAll('#lang-s button').forEach(b=>b.onclick=()=>setLang(b.dataset.l));
+document.querySelectorAll('#fs-s button').forEach(b=>b.onclick=()=>setFs(b.dataset.f));
+const pan=[['nb','np'],['set-b','set-p']];
+for(const [b,p] of pan)document.getElementById(b).onclick=e=>{e.stopPropagation();for(const [b2,p2] of pan)if(p2!==p){document.getElementById(p2).classList.remove('open');document.getElementById(b2).setAttribute('aria-expanded','false')}const o=document.getElementById(p).classList.toggle('open');document.getElementById(b).setAttribute('aria-expanded',o)};
+document.addEventListener('click',e=>{for(const [b,p] of pan){const P=document.getElementById(p);if(!P.contains(e.target)&&e.target.id!==b){P.classList.remove('open');document.getElementById(b).setAttribute('aria-expanded','false')}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const [b,p] of pan)document.getElementById(p).classList.remove('open')});
+
+/* nav highlight */
+const navA=[...document.querySelectorAll('nav.nv a')];
+const secs=['utama','subjek','exam','tugasan','kalendar'].map(id=>document.getElementById(id));
+function spy(){let cur='utama';for(const el of secs)if(el.getBoundingClientRect().top<=140)cur=el.id;if(innerHeight+scrollY>=document.body.scrollHeight-4)cur='kalendar';navA.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+cur))}
+addEventListener('scroll',spy,{passive:true});spy();
+
+/* ---------- bot ---------- */
+const log=document.getElementById('bot-log'),box=document.getElementById('bot'),bb=document.getElementById('bot-b'),q=document.getElementById('bot-q');
+let KB=null,bsub='';
+const say=(h,me)=>{const d=document.createElement('div');d.className='msg '+(me?'me':'ai');d.innerHTML=h;log.append(d);log.scrollTop=log.scrollHeight;return d};
+function botLang(){const S=[['',T('Semua','All')],...J.subjects.map(s=>[s.code,s.code])];document.getElementById('bot-sub').innerHTML=S.map(([c,l])=>`<button type="button" data-s="${c}" class="${c===bsub?'on':''}">${l}</button>`).join('');
+ const SG=[T('Bila exam seterusnya?','When is the next exam?'),T('Tugasan belum hantar','Pending tasks'),T('Apa itu K-map?','What is a K-map?'),T('Apa itu function dalam C++?','What is a function in C++?'),T('Apa itu power set?','What is a power set?'),T('Apa itu data lifecycle?','What is the data engineering lifecycle?'),T('Senarai subjek','List subjects')];
+ document.getElementById('bot-sug').innerHTML=SG.map(s=>`<button type="button">${esc(s)}</button>`).join('')}
+document.getElementById('bot-sub').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;bsub=b.dataset.s;botLang();if(bsub)say(T(`Fokus pada <b>${bsub}</b> · ${esc(subName(bsub))}. Tanya apa-apa tentang subjek ini.`,`Focusing on <b>${bsub}</b> · ${esc(subName(bsub))}. Ask anything about this subject.`))});
+document.getElementById('bot-sug').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+let greeted=false;
+function openBot(o){box.classList.toggle('open',o);bb.setAttribute('aria-expanded',o);if(o){if(!KB)fetch('data/kb.json').then(r=>r.json()).then(d=>KB=d).catch(()=>KB=[]);
+ if(!greeted){greeted=true;say(T(`<h5>Hai! Saya jombelajartch bot.</h5><p>Tanya saya tentang:</p><p>• isi nota subjek (contoh: <b>apa itu De Morgan</b>, <b>apa itu loop</b>)<br>• exam dan tugasan (<b>bila test</b>, <b>tugasan belum hantar</b>)<br>• pilih subjek di atas untuk fokus.</p>`,`<h5>Hi! I'm the jombelajartch bot.</h5><p>Ask me about:</p><p>• note content (e.g. <b>what is De Morgan</b>, <b>what is a loop</b>)<br>• exams and tasks (<b>when is the test</b>, <b>pending tasks</b>)<br>• pick a subject above to focus.</p>`))}setTimeout(()=>q.focus(),50)}}
+bb.onclick=()=>openBot(true);document.getElementById('bot-x').onclick=()=>{openBot(false);bb.focus()};
+document.getElementById('bot-f').onsubmit=e=>{e.preventDefault();const v=q.value.trim();if(v){q.value='';ask(v)}};
+async function ask(v){say(esc(v),1);if(!KB){try{KB=await (await fetch('data/kb.json')).json()}catch(e){KB=[]}}let r=null;try{r=answer(v)}catch(e){}
+ say(r||T(`<p>Maaf, saya belum jumpa jawapan. Saya cari dalam nota revision dan jadual di web ini sahaja, bukan AI penuh.</p><p>Cuba guna kata kunci (contoh <b>flip-flop</b>, <b>array</b>, <b>relation</b>), atau pilih subjek di atas.</p>`,`<p>Sorry, I couldn't find an answer. I search the revision notes and schedule on this site only; I'm not a full AI.</p><p>Try a keyword (e.g. <b>flip-flop</b>, <b>array</b>, <b>relation</b>) or pick a subject above.</p>`))}
+const STOP=new Set('apa itu dan atau yang ke di dalam the a an is are what how to of in on for cara macam mana nak boleh saya tak ini ada dengan untuk explain terangkan tolong please maksud definisi define beza difference between dalam does do'.split(' '));
+const norm=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9+#' ]/g,' ');
+function detectSub(lo){for(const s of J.subjects){if(lo.includes(s.code.toLowerCase()))return s.code;if(s.nick.some(n=>lo.includes(n)))return s.code}return ''}
+function answer(v){const lo=v.toLowerCase(),now=new Date(),all=items();
+ const sc=bsub||detectSub(lo);
+ if(/(bila|when|tarikh|date|countdown|berapa hari).*(exam|test|ujian|peperiksaan|kuiz|quiz)|^(exam|test)\b|next exam|exam seterusnya/.test(lo)){
+  const ex=all.filter(x=>x.type==='exam'&&x.d&&x.e>=now&&(!sc||x.s===sc)).sort((a,b)=>a.d-b.d);
+  return ex.length?`<h5>${T('Exam akan datang','Upcoming exams')}</h5>`+ex.map(x=>`<p><span class="tg">${esc(x.s)}</span><b>${esc(x.title)}</b><br>${fmt(x.d)}${x.venue?'<br>'+esc(x.venue):''}${x.scope?'<br>'+T('Skop: ','Scope: ')+esc(x.scope):''}<br><b>${rel(x,now).t}</b></p>`).join(''):`<p>${T('Tiada exam akan datang dalam senarai','No upcoming exams listed')}${sc?' ('+sc+')':''}.</p>`}
+ if(/(tugasan|assignment|due|deadline|hantar|submit|lab exercise|tutorial upload)/.test(lo)){
+  const L=all.filter(x=>x.type!=='exam'&&(!sc||x.s===sc));const up=L.filter(x=>x.d&&x.d>=now&&x.st!=='done').sort((a,b)=>a.d-b.d),pe=L.filter(x=>x.st==='pending'&&(!x.d||x.d<now));
+  return `<h5>${T('Tugasan','Tasks')}${sc?' · '+sc:''}</h5><p><b>${T('Akan datang','Upcoming')}:</b> ${up.length?'':T('tiada','none')}</p>${up.map(x=>`<p><span class="tg">${esc(x.s)}</span>${esc(x.title)} · ${rel(x,now).t}</p>`).join('')}<p><b>${T('Belum hantar','Not submitted')}:</b> ${pe.length?'':T('tiada','none')}</p>${pe.map(x=>`<p><span class="tg">${esc(x.s)}</span>${esc(x.title)}${x.d?' · '+rel(x,now).t:''}</p>`).join('')}<p class="small">${T('Data disalin dari eLearning pada ','Copied from eLearning on ')}${J.updated}. ${T('Semak eLearning untuk tugasan baru.','Check eLearning for new tasks.')}</p>`}
+ if(/(senarai|list|apa).*(subjek|subject|course|kursus)|^(subjek|subjects)$/.test(lo))
+  return `<h5>${T('Subjek semester ini','This semester\'s subjects')}</h5>`+J.subjects.map(s=>`<p><span class="tg">${s.code}</span>${esc(lang==='en'?s.en:s.ms)}${s.notes?` · <a href="${s.notes}">${T('nota','notes')}</a>`:''}</p>`).join('');
+ // knowledge search
+ const w=norm(v).split(/\s+/).filter(x=>x.length>1&&!STOP.has(x)&&!J.subjects.some(s=>s.code.toLowerCase()===x));if(!w.length)return null;
+ const res=KB.filter(k=>!sc||k.s===sc).map(k=>{const t=norm(k.t),x=norm(k.x);let s=0,hit=0;for(const ww of w){const c=x.split(ww).length-1;const ti=t.includes(ww);if(c||ti)hit++;s+=Math.min(c,4)+(ti?12:0)}s*=hit/w.length;if(/kamus/i.test(k.t)&&norm(k.t).includes(w.join(' ')))s+=10;return{k,s}}).filter(r=>r.s>1).sort((a,b)=>b.s-a.s).slice(0,3);
+ if(!res.length){if(sc&&!J.subjects.find(s=>s.code===sc).notes)return T(`<p>Belum ada nota revision untuk <b>${sc}</b> dalam web ini. Semak bahan di <a href="${J.elearning}course/view.php?id=${SUB[sc].eid}" target="_blank" rel="noopener">eLearning ↗</a>.</p>`,`<p>There are no revision notes for <b>${sc}</b> on this site yet. Check the material on <a href="${J.elearning}course/view.php?id=${SUB[sc].eid}" target="_blank" rel="noopener">eLearning ↗</a>.</p>`);return null}
+ const snip=x=>{const L=x.toLowerCase();let i=-1;for(const ww of w){i=L.indexOf(ww);if(i>=0)break}i=Math.max(0,i-80);return (i?'…':'')+x.slice(i,i+300)+(x.length>i+300?'…':'')};
+ return res.map((r,i)=>`<div class="${i?'hit':''}"><p><span class="tg">${esc(r.k.s)}</span><b>${esc(r.k.t)}</b></p><p>${esc(snip(r.k.x))}</p><a class="go" href="${r.k.u}">${T('Buka nota ↗','Open notes ↗')}</a></div>`).join('')}
+
+setFs(store.get('jbt-fs')||'1');setLang(lang);
+setInterval(render,1000*30);
+/* countdown seconds on the hero card */
+setInterval(()=>{const c=document.querySelector('#next .cd');if(!c)return;const nx=items().filter(x=>x.type==='exam'&&x.d&&x.e>=new Date()).sort((a,b)=>a.d-b.d)[0];if(!nx||new Date()>=nx.d)return;const ms=nx.d-new Date(),p=n=>String(n).padStart(2,'0');const b=c.querySelectorAll('b');if(b.length===4){b[0].textContent=p(Math.floor(ms/864e5));b[1].textContent=p(Math.floor(ms/36e5)%24);b[2].textContent=p(Math.floor(ms/6e4)%60);b[3].textContent=p(Math.floor(ms/1e3)%60)}},1000);
+}
+</script>
+</body>
+</html>
