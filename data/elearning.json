@@ -1,16 +1,6 @@
 {
- "synced": "2026-12-01T23:52+00:00",
+ "synced": "2026-12-02T21:33+00:00",
  "items": [
-  {
-   "id": "el-53554elearningutmmy26271",
-   "s": "SCSC1013",
-   "type": "assign",
-   "title": "Lab 1 Submission",
-   "start": "2026-11-27T16:00:00+00:00",
-   "end": null,
-   "status": "pending",
-   "auto": true
-  },
   {
    "id": "el-34286elearningutmmy26271",
    "s": "FPC",
