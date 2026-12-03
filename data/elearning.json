@@ -1,16 +1,6 @@
 {
- "synced": "2026-12-02T21:33+00:00",
+ "synced": "2026-12-03T21:33+00:00",
  "items": [
-  {
-   "id": "el-34286elearningutmmy26271",
-   "s": "FPC",
-   "type": "assign",
-   "title": "Lab Exercise 3",
-   "start": "2026-11-28T15:00:00+00:00",
-   "end": null,
-   "status": "pending",
-   "auto": true
-  },
   {
    "id": "el-56770elearningutmmy26271",
    "s": "SCST1133",
