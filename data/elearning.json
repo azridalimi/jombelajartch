@@ -1,4 +1,15 @@
 {
- "synced": "2026-12-04T19:43+00:00",
- "items": []
+ "synced": "2026-12-07T02:32+00:00",
+ "items": [
+  {
+   "id": "el-58724elearningutmmy26271",
+   "s": "SCSS1013",
+   "type": "assign",
+   "title": "ASSIGNMENT 3 PART 1 UPLOAD",
+   "start": "2026-12-09T09:00:00+00:00",
+   "end": null,
+   "status": "pending",
+   "auto": true
+  }
+ ]
 }
