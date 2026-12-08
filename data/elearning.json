@@ -1,5 +1,5 @@
 {
- "synced": "2026-12-07T02:32+00:00",
+ "synced": "2026-12-08T03:31+00:00",
  "items": [
   {
    "id": "el-58724elearningutmmy26271",
@@ -7,6 +7,26 @@
    "type": "assign",
    "title": "ASSIGNMENT 3 PART 1 UPLOAD",
    "start": "2026-12-09T09:00:00+00:00",
+   "end": null,
+   "status": "pending",
+   "auto": true
+  },
+  {
+   "id": "el-59398elearningutmmy26271",
+   "s": "SCST1133",
+   "type": "assign",
+   "title": "Assignment 2: Industry Talk",
+   "start": "2026-12-17T16:00:00+00:00",
+   "end": null,
+   "status": "pending",
+   "auto": true
+  },
+  {
+   "id": "el-59402elearningutmmy26271",
+   "s": "SCST1133",
+   "type": "assign",
+   "title": "Project: Design Thinking",
+   "start": "2026-12-30T16:00:00+00:00",
    "end": null,
    "status": "pending",
    "auto": true
