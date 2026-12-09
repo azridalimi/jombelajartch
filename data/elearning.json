@@ -1,12 +1,42 @@
 {
- "synced": "2026-12-08T03:31+00:00",
+ "synced": "2026-12-09T01:51+00:00",
  "items": [
+  {
+   "id": "el-59360elearningutmmy26271",
+   "s": "FPC",
+   "type": "event",
+   "title": "Array Escape Room! opens",
+   "start": "2026-12-08T23:00:00+00:00",
+   "end": null,
+   "status": "pending",
+   "auto": true
+  },
+  {
+   "id": "el-59362elearningutmmy26271",
+   "s": "FPC",
+   "type": "event",
+   "title": "Array Escape Room! closes",
+   "start": "2026-12-09T02:00:00+00:00",
+   "end": null,
+   "status": "pending",
+   "auto": true
+  },
   {
    "id": "el-58724elearningutmmy26271",
    "s": "SCSS1013",
    "type": "assign",
    "title": "ASSIGNMENT 3 PART 1 UPLOAD",
    "start": "2026-12-09T09:00:00+00:00",
+   "end": null,
+   "status": "pending",
+   "auto": true
+  },
+  {
+   "id": "el-59966elearningutmmy26271",
+   "s": "SCSE1013",
+   "type": "assign",
+   "title": "Lab Exercise (Coding) - User Defined Functions",
+   "start": "2026-12-17T14:00:00+00:00",
    "end": null,
    "status": "pending",
    "auto": true
