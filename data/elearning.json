@@ -1,5 +1,5 @@
 {
- "synced": "2026-12-09T14:51+00:00",
+ "synced": "2026-12-11T12:02+00:00",
  "items": [
   {
    "id": "el-59360elearningutmmy26271",
@@ -57,6 +57,16 @@
    "type": "assign",
    "title": "Assignment 2: Industry Talk",
    "start": "2026-12-17T16:00:00+00:00",
+   "end": null,
+   "status": "pending",
+   "auto": true
+  },
+  {
+   "id": "el-59970elearningutmmy26271",
+   "s": "SCSE1013",
+   "type": "assign",
+   "title": "Lab Exercise (Coding) - Array (5%)",
+   "start": "2026-12-25T14:00:00+00:00",
    "end": null,
    "status": "pending",
    "auto": true
