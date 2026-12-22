@@ -1,5 +1,5 @@
 {
- "synced": "2026-12-22T03:55+00:00",
+ "synced": "2026-12-22T11:35+00:00",
  "items": [
   {
    "id": "el-59966elearningutmmy26271",
@@ -17,16 +17,6 @@
    "type": "assign",
    "title": "Assignment 2: Industry Talk",
    "start": "2026-12-17T16:00:00+00:00",
-   "end": null,
-   "status": "pending",
-   "auto": true
-  },
-  {
-   "id": "el-64512elearningutmmy26271",
-   "s": "SCSC1013",
-   "type": "assign",
-   "title": "Submission LAB 2",
-   "start": "2026-12-22T16:00:00+00:00",
    "end": null,
    "status": "pending",
    "auto": true
