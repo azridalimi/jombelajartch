@@ -1,6 +1,16 @@
 {
- "synced": "2026-12-22T19:18+00:00",
+ "synced": "2026-12-23T07:14+00:00",
  "items": [
+  {
+   "id": "el-68956elearningutmmy26271",
+   "s": "ULRS1122",
+   "type": "assign",
+   "title": "SOALAN PERBINCANGAN FORUM 23 DISEMBER 2026",
+   "start": "2026-12-23T08:00:00+00:00",
+   "end": null,
+   "status": "pending",
+   "auto": true
+  },
   {
    "id": "el-64658elearningutmmy26271",
    "s": "SCSC1013",
@@ -27,6 +37,16 @@
    "type": "assign",
    "title": "Project: Design Thinking",
    "start": "2026-12-30T16:00:00+00:00",
+   "end": null,
+   "status": "pending",
+   "auto": true
+  },
+  {
+   "id": "el-69148elearningutmmy26271",
+   "s": "UHLB1112",
+   "type": "assign",
+   "title": "Youtube Assignment Submission",
+   "start": "2027-01-29T16:00:00+00:00",
    "end": null,
    "status": "pending",
    "auto": true
