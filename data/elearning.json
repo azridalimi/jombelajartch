@@ -1,5 +1,5 @@
 {
- "synced": "2026-12-29T09:33+00:00",
+ "synced": "2026-12-29T17:59+00:00",
  "items": [
   {
    "id": "el-59970elearningutmmy26271",
@@ -7,6 +7,16 @@
    "type": "assign",
    "title": "Lab Exercise (Coding) - Array (5%)",
    "start": "2026-12-29T14:00:00+00:00",
+   "end": null,
+   "status": "pending",
+   "auto": true
+  },
+  {
+   "id": "el-72952elearningutmmy26271",
+   "s": "FPC",
+   "type": "assign",
+   "title": "Part 1 : Submission",
+   "start": "2026-12-30T01:00:00+00:00",
    "end": null,
    "status": "pending",
    "auto": true
