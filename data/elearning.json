@@ -1,5 +1,5 @@
 {
- "synced": "2026-12-28T17:47+00:00",
+ "synced": "2026-12-29T09:33+00:00",
  "items": [
   {
    "id": "el-59970elearningutmmy26271",
@@ -27,6 +27,16 @@
    "type": "assign",
    "title": "ASSIGNMENT 3 PART 2 UPLOAD",
    "start": "2027-01-01T09:00:00+00:00",
+   "end": null,
+   "status": "pending",
+   "auto": true
+  },
+  {
+   "id": "el-72702elearningutmmy26271",
+   "s": "SCSC1013",
+   "type": "assign",
+   "title": "Project Submission",
+   "start": "2027-01-18T15:59:00+00:00",
    "end": null,
    "status": "pending",
    "auto": true
