@@ -1,5 +1,5 @@
 {
- "synced": "2026-12-29T17:59+00:00",
+ "synced": "2026-12-30T06:22+00:00",
  "items": [
   {
    "id": "el-59970elearningutmmy26271",
@@ -12,11 +12,21 @@
    "auto": true
   },
   {
+   "id": "el-73344elearningutmmy26271",
+   "s": "SCST1053",
+   "type": "assign",
+   "title": "LAB SUBMISSION OF COMPLETION OF TOPIC 10 AWS ACADEMY",
+   "start": "2026-12-30T05:00:00+00:00",
+   "end": null,
+   "status": "pending",
+   "auto": true
+  },
+  {
    "id": "el-72952elearningutmmy26271",
    "s": "FPC",
    "type": "assign",
    "title": "Part 1 : Submission",
-   "start": "2026-12-30T01:00:00+00:00",
+   "start": "2026-12-30T15:59:00+00:00",
    "end": null,
    "status": "pending",
    "auto": true
