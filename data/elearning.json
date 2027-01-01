@@ -1,5 +1,5 @@
 {
- "synced": "2026-12-31T10:52+00:00",
+ "synced": "2027-01-01T08:17+00:00",
  "items": [
   {
    "id": "el-59970elearningutmmy26271",
@@ -57,6 +57,16 @@
    "type": "assign",
    "title": "Deliverable 1 Submission",
    "start": "2027-01-03T15:59:00+00:00",
+   "end": null,
+   "status": "pending",
+   "auto": true
+  },
+  {
+   "id": "el-59978elearningutmmy26271",
+   "s": "SCSE1013",
+   "type": "assign",
+   "title": "Lab Exercise (Coding) - Input and Output",
+   "start": "2027-01-08T14:00:00+00:00",
    "end": null,
    "status": "pending",
    "auto": true
